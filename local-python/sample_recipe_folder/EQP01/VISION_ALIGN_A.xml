@@ -1,0 +1,6 @@
+<VisionRecipe name="VISION_ALIGN_A" version="v1.2">
+    <ExposureTime>12.5</ExposureTime>
+    <Gain>1.8</Gain>
+    <MatchScoreThreshold>82</MatchScoreThreshold>
+    <RoiOffsetX>0</RoiOffsetX>
+</VisionRecipe>

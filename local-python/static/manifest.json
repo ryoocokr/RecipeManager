@@ -1,0 +1,15 @@
+{
+  "name": "RecipeManager v2.7.0",
+  "short_name": "RecipeManager",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F2F1",
+  "theme_color": "#0F6CBD",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

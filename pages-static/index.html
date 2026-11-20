@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0F6CBD" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RecipeManager" />
+  <title>RecipeManager v2.7.0-Cloud (Pages Static PWA)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="theme-blue">
+  <div class="app-shell">
+    <!-- 좌측 사이드바 -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-title">RecipeManager <span class="ver-pill">v2.7.0-Cloud</span></div>
+        <div class="brand-sub">Cloudflare Pages · IndexedDB 오프라인 PWA</div>
+        <div class="offline-badge" id="offlineStatusBadge">🟢 온라인 · 오프라인 캐시 준비중</div>
+      </div>
+
+      <nav class="nav-list" id="mainNav">
+        <button class="nav-item active" data-tab="todos">✅ 할 일</button>
+        <button class="nav-item" data-tab="recipe-check">🧩 레시피 확인</button>
+        <button class="nav-item" data-tab="recipe-manage">⚙️ 레시피 등록 &amp; 매핑</button>
+        <button class="nav-item" data-tab="deploy-diff">🚀 설비 횡전개 &amp; Diff</button>
+        <button class="nav-item" data-tab="master-backup">🛠️ 기준정보 &amp; 백업</button>
+      </nav>
+
+      <div class="sidebar-stats">
+        <div class="stat-box"><span>미완료 할 일</span><strong id="sbOpenCnt">0건</strong></div>
+        <div class="stat-box highlight"><span>🔔 오늘확인</span><strong id="sbFupCnt">0건</strong></div>
+        <div class="stat-box"><span>Handler</span><strong id="sbHdlCnt">0개</strong></div>
+        <div class="stat-box"><span>Vision</span><strong id="sbVisCnt">0개</strong></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <label for="themeSelect">화면 테마</label>
+        <select id="themeSelect">
+          <option value="theme-blue">MS Office 블루 (기본)</option>
+          <option value="theme-green">MS Office 그린 (Excel)</option>
+          <option value="theme-slate">MS Office 슬레이트 (무채색)</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- 우측 메인 워크스페이스 -->
+    <main class="main-area">
+      <header class="office-ribbon">
+        <div class="ribbon-left">
+          <span class="ribbon-title">RecipeManager Cloud PWA</span>
+          <span class="ribbon-sep">|</span>
+          <span class="ribbon-menu" id="currentMenuLabel">✅ 할 일</span>
+        </div>
+        <div class="ribbon-kpis">
+          <button class="kpi-btn urgent" id="kpiUrgent">🔴 긴급 0건</button>
+          <button class="kpi-btn overdue" id="kpiOverdue">⏰ 지연 0건</button>
+          <button class="kpi-btn followup" id="kpiFollowup">🔔 오늘확인 0건</button>
+          <button class="kpi-btn open" id="kpiOpen">📋 미완료 0건</button>
+          <button class="kpi-btn recipe" id="kpiHandler">🧩 Handler 0개</button>
+          <button class="kpi-btn recipe" id="kpiVision">📷 Vision 0개</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: ✅ 할 일 -->
+      <section class="tab-panel active" id="tab-todos">
+        <div class="todo-top-bar">
+          <div class="subview-tabs">
+            <button class="sub-tab active" data-subview="table">📋 표 목록 + 상세</button>
+            <button class="sub-tab" data-subview="hierarchy">🎯 큰 할 일 · 상세 할 일 계층</button>
+            <button class="sub-tab" data-subview="calendar">📅 달력 (월간 / 주간)</button>
+          </div>
+          <div class="todo-top-actions">
+            <span class="summary-chip" id="todoSummaryText">🔔 확인 필요 0건 · 📥 미배정 0건</span>
+            <button class="btn primary" id="btnOpenNewTodo">➕ 새 할 일 등록</button>
+          </div>
+        </div>
+
+        <!-- 1-A. 표 목록 + 우측 상세 Split View -->
+        <div class="subview-panel active" id="subview-table">
+          <div class="filter-bar">
+            <label class="toggle-lbl"><input type="checkbox" id="chkShowDone" /> 완료된 일 표시</label>
+            <div class="quick-pills" id="quickFilterPills">
+              <button class="pill active" data-qf="all">전체</button>
+              <button class="pill" data-qf="followup">🔔 오늘/지연 확인 필요</button>
+              <button class="pill" data-qf="unassigned">📥 미배정</button>
+              <button class="pill" data-qf="milestone">🎯 큰 할 일(프로젝트)</button>
+              <button class="pill" data-qf="urgent">🔴 긴급</button>
+              <button class="pill" data-qf="overdue">⏰ 지연</button>
+            </div>
+            <input type="text" id="todoSearchInput" class="search-input" placeholder="통합 검색 (제목, 다음행동, Lot ID, Recipe ID, 의뢰부서, 의뢰자, 설비 등)" />
+          </div>
+
+          <div class="split-grid">
+            <div class="split-left">
+              <div class="order-toolbar">
+                <div class="order-btns">
+                  <button class="btn sm" id="btnMoveUp">▲ 위로</button>
+                  <button class="btn sm" id="btnMoveDown">▼ 아래로</button>
+                  <button class="btn sm" id="btnMoveTop">⏫ 최상단</button>
+                </div>
+                <span class="order-hint" id="selectedRowHint">행을 클릭하거나 드래그하여 우선순위를 조정하세요</span>
+              </div>
+
+              <div class="clean-table-wrap">
+                <table class="clean-table" id="todoTable">
+                  <thead>
+                    <tr>
+                      <th style="width:44px; text-align:center;">순서</th>
+                      <th style="width:54px;">긴급</th>
+                      <th style="width:68px;">구분</th>
+                      <th>할 일 키워드 / 👉 다음 행동</th>
+                      <th style="width:98px;">기한 / 🔔확인</th>
+                      <th style="width:84px;">의뢰부서</th>
+                      <th style="width:68px;">담당자</th>
+                      <th style="width:74px;">상태</th>
+                    </tr>
+                  </thead>
+                  <tbody id="todoTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="split-right" id="tableDetailHost"></div>
+          </div>
+        </div>
+
+        <!-- 1-B. 큰 할 일 · 상세 할 일 계층 보드 -->
+        <div class="subview-panel" id="subview-hierarchy">
+          <div class="hierarchy-notice">
+            <span>📌 <b>2단계 계층 구조 원칙:</b> 최상위 <b>🎯 큰 할 일(프로젝트/큰 납기)</b> 아래에는 <b>⚡ 상세 할 일</b>만 연결할 수 있으며, 큰 할 일 밑에 또 다른 큰 할 일은 중첩되지 않습니다.</span>
+          </div>
+          <div class="split-grid">
+            <div class="split-left" id="hierarchyBoardHost"></div>
+            <div class="split-right" id="hierarchyDetailHost"></div>
+          </div>
+        </div>
+
+        <!-- 1-C. 달력 (월간 / 주간) -->
+        <div class="subview-panel" id="subview-calendar">
+          <div class="milestone-bar" id="calMilestoneBar"></div>
+          <div class="cal-nav-bar">
+            <div class="cal-nav-btns">
+              <button class="btn sm" id="btnCalPrev">◀ 이전</button>
+              <button class="btn sm" id="btnCalToday">오늘</button>
+              <button class="btn sm" id="btnCalNext">다음 ▶</button>
+            </div>
+            <h3 id="calTitleLabel">📅 2026년 11월</h3>
+            <div class="cal-nav-opts">
+              <button class="pill active" data-span="month">월간</button>
+              <button class="pill" data-span="week">주간</button>
+              <label class="toggle-lbl"><input type="checkbox" id="chkCalShowDone" /> 완료 포함</label>
+            </div>
+          </div>
+          <div id="calSplitContainer" class="cal-full-wrap">
+            <div class="cal-main-area">
+              <div class="cal-dow-header">
+                <div class="sun">일 (Sun)</div>
+                <div>월 (Mon)</div>
+                <div>화 (Tue)</div>
+                <div>수 (Wed)</div>
+                <div>목 (Thu)</div>
+                <div>금 (Fri)</div>
+                <div class="sat">토 (Sat)</div>
+              </div>
+              <div class="cal-grid" id="calGridBody"></div>
+              <div class="unassigned-box" id="calUnassignedBox"></div>
+            </div>
+            <div class="cal-drawer hidden" id="calDetailHost"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 🧩 레시피 확인 -->
+      <section class="tab-panel" id="tab-recipe-check">
+        <div class="card">
+          <div class="section-hdr">
+            <h3>🧩 Handler &amp; Vision 레시피 확인</h3>
+            <div class="inline-filters">
+              <select id="rcFilterProd"><option value="">Product 전체</option></select>
+              <select id="rcFilterStep"><option value="">Step 전체</option></select>
+              <input type="text" id="rcSearchInput" placeholder="Handler명, 조건 설명 검색" />
+            </div>
+          </div>
+          <div class="clean-table-wrap">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th style="width:50px;">ID</th>
+                  <th>Handler 이름</th>
+                  <th style="width:70px;">버전</th>
+                  <th>Product</th>
+                  <th>Step</th>
+                  <th>Module</th>
+                  <th>설비</th>
+                  <th>조건 설명</th>
+                  <th style="width:80px;">수정</th>
+                </tr>
+              </thead>
+              <tbody id="handlerCheckTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="section-hdr">
+            <h3 id="selectedHandlerTitle">🔗 연결된 Vision Recipe 구성</h3>
+            <button class="btn sm" id="btnEditSelectedHandler">✏️ 선택 Handler 수정</button>
+          </div>
+          <div id="linkedVisionsHost" class="vision-cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ⚙️ 레시피 등록 & 매핑 -->
+      <section class="tab-panel" id="tab-recipe-manage">
+        <div class="card">
+          <div class="section-hdr">
+            <div class="quick-pills" id="rmTypeSwitch">
+              <button class="pill active" data-rtype="HANDLER">HANDLER 레시피 목록</button>
+              <button class="pill" data-rtype="VISION">VISION 레시피 목록</button>
+            </div>
+            <button class="btn primary" id="btnOpenNewRecipe">➕ 신규 Recipe 등록</button>
+          </div>
+          <div class="clean-table-wrap">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th style="width:50px;">ID</th>
+                  <th>유형</th>
+                  <th>Recipe 이름</th>
+                  <th style="width:75px;">버전</th>
+                  <th>적용 설비</th>
+                  <th>셋업일</th>
+                  <th>설명 / 조건</th>
+                  <th style="width:130px;">관리</th>
+                </tr>
+              </thead>
+              <tbody id="recipeManageTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h3>🔗 Handler ↔ Vision N:M 연결 구성</h3>
+          <div class="form-row">
+            <select id="mapHandlerSel"></select>
+            <select id="mapVisionSel"></select>
+            <input type="number" id="mapSeqInput" value="1" min="1" max="20" style="width:80px;" />
+            <button class="btn primary" id="btnAddMap">연결 등록</button>
+          </div>
+          <div id="mapListHost" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: 🚀 설비 횡전개 & Diff -->
+      <section class="tab-panel" id="tab-deploy-diff">
+        <div class="card">
+          <div class="section-hdr">
+            <h3>📡 설비 횡전개 트래커</h3>
+            <button class="btn primary" id="btnOpenNewRollout">➕ 신규 횡전개 생성</button>
+          </div>
+          <div id="rolloutsHost"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h3>📁 로컬 폴더 트리 Diff (브라우저 내장 SHA-256 정밀 비교)</h3>
+          <div class="form-row">
+            <label class="btn sm">📂 기준 폴더(A) 선택 <input type="file" id="diffFolderInputA" webkitdirectory multiple hidden /></label>
+            <span id="diffFolderLabelA" class="muted">선택 안 됨</span>
+            <label class="btn sm">📂 비교 폴더(B) 선택 <input type="file" id="diffFolderInputB" webkitdirectory multiple hidden /></label>
+            <span id="diffFolderLabelB" class="muted">선택 안 됨</span>
+            <button class="btn primary" id="btnRunFolderDiff">폴더 비교 실행</button>
+          </div>
+          <div id="folderDiffResult" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h3>📄 XML / 파라미터 Line Diff</h3>
+          <div class="two-col">
+            <textarea id="diffXmlA" rows="6" placeholder="기준 XML (A)">&lt;VisionRecipe&gt;
+  &lt;ExposureTime&gt;12.5&lt;/ExposureTime&gt;
+  &lt;Gain&gt;1.8&lt;/Gain&gt;
+&lt;/VisionRecipe&gt;</textarea>
+            <textarea id="diffXmlB" rows="6" placeholder="비교 XML (B)">&lt;VisionRecipe&gt;
+  &lt;ExposureTime&gt;14.0&lt;/ExposureTime&gt;
+  &lt;Gain&gt;1.8&lt;/Gain&gt;
+&lt;/VisionRecipe&gt;</textarea>
+          </div>
+          <button class="btn primary" id="btnRunXmlDiff" style="margin-top:8px;">XML 비교 실행</button>
+          <pre id="xmlDiffResult" class="code-box"></pre>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h3>🔬 Align 이미지 픽셀 오차 마스크 Diff (Canvas 오프라인 연산)</h3>
+          <div class="form-row">
+            <label>기준(A): <input type="file" id="diffImgFileA" accept="image/*" /></label>
+            <label>비교(B): <input type="file" id="diffImgFileB" accept="image/*" /></label>
+            <label>민감도: <input type="number" id="diffImgThresh" value="15" min="0" max="100" style="width:70px;" /></label>
+            <button class="btn primary" id="btnRunImgDiff">픽셀 Diff 실행</button>
+          </div>
+          <div id="imgDiffResult" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: 🛠️ 기준정보 & 백업 -->
+      <section class="tab-panel" id="tab-master-backup">
+        <div class="two-col">
+          <div class="card">
+            <h3>📚 공통 기준정보 (Product, Step, 설비, 의뢰부서 등)</h3>
+            <div class="form-row">
+              <select id="masterCatSel">
+                <option value="Product">Product</option>
+                <option value="Step">Step</option>
+                <option value="Module">Module</option>
+                <option value="Purpose">Purpose</option>
+                <option value="Equipment">Equipment</option>
+                <option value="Department">Department (의뢰부서)</option>
+              </select>
+              <input type="text" id="masterValInput" placeholder="신규 항목 값" style="flex:1;" />
+              <button class="btn primary" id="btnAddMaster">추가</button>
+            </div>
+            <div id="masterListHost" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>💾 태블릿 IndexedDB 전체 백업 및 복원 (JSON)</h3>
+            <p class="muted">태블릿 브라우저 내부(IndexedDB)에 저장된 할 일, 첨부 이미지, 기준정보 전체를 JSON 파일로 백업하거나 다른 기기에서 복원합니다.</p>
+            <button class="btn primary" id="btnDownloadJsonBackup">⬇️ 전체 백업 JSON 다운로드</button>
+            <hr class="sep" />
+            <div class="form-row">
+              <input type="file" id="restoreJsonInput" accept=".json,application/json" />
+              <button class="btn" id="btnRestoreJson">♻️ 백업 JSON 복원 실행</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h3>📜 최근 Recipe 변경 감사 로그</h3>
+          <div id="auditLogHost"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: ➕ 새 할 일 등록 (큰 할 일 중첩 차단) -->
+  <div class="modal-backdrop hidden" id="newTodoModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="newTodoModalTitle">➕ 새 할 일 등록</h3>
+        <button class="btn sm" id="btnCloseNewTodo">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>할 일 키워드 (제목) *</label>
+          <input type="text" id="ntTitle" placeholder="예: EQP-01 Step01 Align 조도 보정" />
+        </div>
+
+        <div class="taskflow-callout">
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>👉 다음 행동 (10분 안에 시작할 가장 작은 첫 단추)</label>
+            <input type="text" id="ntNextAction" placeholder="예: EQP-01 조도 파라미터 값만 먼저 열어보기 / 공정팀 김OO 회신 확인" />
+          </div>
+          <div class="two-col">
+            <div class="form-group" style="margin:0;">
+              <label><input type="checkbox" id="ntHasFollowup" /> 🔔 다음 확인일 지정 (중간 점검·회신 확인)</label>
+              <input type="date" id="ntFollowupDate" disabled />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label><input type="checkbox" id="ntNoDue" /> 📥 기한 미정 (미배정 보관함)</label>
+              <input type="date" id="ntDueDate" />
+            </div>
+          </div>
+        </div>
+
+        <div class="three-col">
+          <div class="form-group">
+            <label>업무 성격</label>
+            <select id="ntTaskLevel">
+              <option value="실행">일반/단독 실행 (상세 할 일)</option>
+              <option value="납기">🎯 프로젝트/큰 납기 (큰 할 일)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>상위 큰 할 일 (큰 할 일 밑에는 상세 할 일만 가능)</label>
+            <select id="ntParentId">
+              <option value="">(상위 큰 할 일 없음 - 단독 건)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>긴급도</label>
+            <select id="ntUrgency">
+              <option value="긴급">긴급</option>
+              <option value="높음">높음</option>
+              <option value="보통" selected>보통</option>
+              <option value="낮음">낮음</option>
+            </select>
+          </div>
+        </div>
+        <div id="ntHierarchyHint" class="hierarchy-rule-msg"></div>
+
+        <div class="three-col">
+          <div class="form-group">
+            <label>의뢰 부서</label>
+            <input type="text" id="ntDepartment" list="dlDepartment" placeholder="선택 또는 직접 입력" />
+          </div>
+          <div class="form-group">
+            <label>의뢰자</label>
+            <input type="text" id="ntRequester" list="dlRequester" placeholder="선택 또는 직접 입력" />
+          </div>
+          <div class="form-group">
+            <label>담당자</label>
+            <input type="text" id="ntAssignee" list="dlAssignee" value="유철형" />
+          </div>
+        </div>
+
+        <div class="three-col">
+          <div class="form-group">
+            <label>Product</label>
+            <input type="text" id="ntProduct" list="dlProduct" />
+          </div>
+          <div class="form-group">
+            <label>Step</label>
+            <input type="text" id="ntStep" list="dlStep" />
+          </div>
+          <div class="form-group">
+            <label>설비</label>
+            <input type="text" id="ntEquipment" list="dlEquipment" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label>Lot ID</label>
+            <input type="text" id="ntLotId" list="dlLotId" />
+          </div>
+          <div class="form-group">
+            <label>연관 Recipe ID</label>
+            <input type="text" id="ntRecipeId" list="dlRecipeId" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>상세 메모</label>
+          <textarea id="ntContent" rows="3" placeholder="요청 배경 및 상세 참고사항"></textarea>
+        </div>
+
+        <!-- Ctrl+V + 태블릿 터치 사진 첨부 겸용 -->
+        <div class="paste-zone active-paste" id="ntPasteZone">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <label style="margin:0;"><input type="checkbox" id="ntPasteArm" checked /> 📋 <b>클립보드 붙여넣기 대기 (Ctrl+V)</b></label>
+            <label class="btn sm">📎 태블릿 사진/파일 첨부 <input type="file" id="ntFileAttachInput" accept="image/*" multiple hidden /></label>
+          </div>
+          <div id="ntPastePreview" class="thumb-strip"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnCancelNewTodo">취소</button>
+        <button class="btn primary" id="btnSubmitNewTodo">등록 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Recipe 등록/수정 모달 -->
+  <div class="modal-backdrop hidden" id="recipeModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="recipeModalTitle">➕ Recipe 등록</h3>
+        <button class="btn sm" id="btnCloseRecipeModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="rmEditId" />
+        <div class="three-col">
+          <div class="form-group">
+            <label>유형</label>
+            <select id="rmType">
+              <option value="HANDLER">HANDLER</option>
+              <option value="VISION">VISION</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Recipe 이름 *</label>
+            <input type="text" id="rmName" placeholder="예: HDL_ALPHA_02" />
+          </div>
+          <div class="form-group">
+            <label>버전</label>
+            <input type="text" id="rmVersion" value="v1.0" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="form-group">
+            <label>셋업 설비</label>
+            <input type="text" id="rmEquipment" list="dlEquipment" />
+          </div>
+          <div class="form-group">
+            <label>셋업 날짜</label>
+            <input type="date" id="rmSetupDate" />
+          </div>
+        </div>
+        <div id="rmHandlerCondFields" class="two-col">
+          <div class="form-group"><label>Product</label><input type="text" id="rmProduct" list="dlProduct" /></div>
+          <div class="form-group"><label>Step</label><input type="text" id="rmStep" list="dlStep" /></div>
+          <div class="form-group"><label>Module</label><input type="text" id="rmModule" list="dlModule" /></div>
+          <div class="form-group"><label>Purpose</label><input type="text" id="rmPurpose" list="dlPurpose" /></div>
+        </div>
+        <div class="form-group">
+          <label>구분 설명</label>
+          <input type="text" id="rmDesc" placeholder="예: 고반사 Lot 전용 마진 보정본" />
+        </div>
+        <div class="form-group">
+          <label>XML / 파라미터 본문</label>
+          <textarea id="rmXml" rows="6" placeholder="<Recipe>...</Recipe>"></textarea>
+        </div>
+        <div class="form-group">
+          <label>셋업 / 수정 사유 (감사 로그 기록)</label>
+          <input type="text" id="rmReason" placeholder="예: ExposureTime 12.5 -> 14.0 상향" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnCancelRecipeModal">취소</button>
+        <button class="btn primary" id="btnSaveRecipeModal">💾 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: 이미지 확대 라이트박스 -->
+  <div class="modal-backdrop hidden" id="lightboxModal">
+    <div class="lightbox-box">
+      <div class="modal-header">
+        <span id="lightboxCaption">이미지 확대</span>
+        <button class="btn sm" id="btnCloseLightbox">✕ 닫기 (ESC)</button>
+      </div>
+      <img id="lightboxImg" src="" alt="zoom" />
+    </div>
+  </div>
+
+  <datalist id="dlDepartment"></datalist>
+  <datalist id="dlRequester"></datalist>
+  <datalist id="dlAssignee"></datalist>
+  <datalist id="dlProduct"></datalist>
+  <datalist id="dlStep"></datalist>
+  <datalist id="dlEquipment"></datalist>
+  <datalist id="dlModule"></datalist>
+  <datalist id="dlPurpose"></datalist>
+  <datalist id="dlLotId"></datalist>
+  <datalist id="dlRecipeId"></datalist>
+
+  <script src="./db_indexed.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

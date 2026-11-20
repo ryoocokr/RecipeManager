@@ -1,0 +1,18 @@
+{
+  "name": "RecipeManager v2.7.0-Cloud",
+  "short_name": "RecipeManager",
+  "description": "단계적 실행(Next Action) & 확인일 통합 오프라인 PWA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F2F1",
+  "theme_color": "#0F6CBD",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
