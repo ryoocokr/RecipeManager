@@ -1,8 +1,10 @@
 @echo off
+cd /d "%~dp0"
+
 if exist wheels (
-    pip install --no-index --find-links=wheels -r requirements.txt
+    pip install --user --no-index --find-links=wheels -r requirements.txt
 ) else (
-    pip install -r requirements.txt
+    pip install --user -r requirements.txt
 )
 python server.py
 pause

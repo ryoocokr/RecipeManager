@@ -1,0 +1,6 @@
+<Recipe name="MAIN_ALIGN_V271" version="2.7.1-Local">
+  <Align>
+    <Threshold>135</Threshold>
+    <RetryCount>3</RetryCount>
+  </Align>
+</Recipe>
