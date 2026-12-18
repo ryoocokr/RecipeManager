@@ -3,393 +3,581 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RecipeManager v2.8.1-Cloud (v2.8.0 통합 + 엑셀 3종)</title>
+  <title>RecipeManager v2.8.2-Cloud</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif; }
-    .auto-filled { background-color: #E0F2FE !important; border-color: #0284C7 !important; transition: background-color 0.4s ease; }
-    .nav-active { background-color: #1D4ED8; color: #FFFFFF; }
-    .nav-inactive { color: #334155; }
-    .nav-inactive:hover { background-color: #E2E8F0; }
-    .sub-active { background-color: #0F172A; color: #FFFFFF; }
-    .sub-inactive { background-color: #F1F5F9; color: #334155; }
-    .chip-link { cursor: pointer; transition: transform 0.12s ease, filter 0.12s ease; }
-    .chip-link:hover { filter: brightness(0.93); transform: translateY(-1px); }
-    .zoomable-img { cursor: zoom-in; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Segoe UI', 'Malgun Gothic', -apple-system, sans-serif;
+      background: #F1F5F9;
+      color: #0F172A;
+    }
+    .paste-focus-active {
+      outline: 2px solid #2563EB !important;
+      outline-offset: 2px;
+      background-color: #EFF6FF !important;
+      border-color: #2563EB !important;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: #E2E8F0; }
+    .nav-btn.active {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .input-base {
+      width: 100%;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+    .input-base:focus {
+      outline: none;
+      border-color: #2563EB;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .input-base:disabled {
+      background: #F1F5F9;
+      color: #94A3B8;
+      cursor: not-allowed;
+    }
+    .label-base {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .btn-primary { background: #2563EB; color: #FFFFFF; border: 1px solid #2563EB; }
+    .btn-primary:hover { background: #1D4ED8; }
+    .btn-secondary { background: #FFFFFF; color: #334155; border: 1px solid #CBD5E1; }
+    .btn-secondary:hover { background: #F8FAFC; }
+    .btn-danger { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+    .btn-danger:hover { background: #FEE2E2; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    /* Multi-select / Single-select Autocomplete Combobox */
+    .mc-wrap {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 3px 26px 3px 6px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      cursor: text;
+    }
+    .mc-wrap:focus-within {
+      border-color: #2563EB;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .mc-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .mc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #DBEAFE;
+      color: #1E40AF;
+    }
+    .mc-chip.prod { background: #DCFCE7; color: #166534; }
+    .mc-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .mc-input {
+      flex: 1 1 80px;
+      min-width: 70px;
+      border: none;
+      outline: none;
+      font-size: 12.5px;
+      padding: 3px 4px;
+      background: transparent;
+      color: #0F172A;
+    }
+    .mc-toggle {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #64748B;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 4px;
+    }
+    .mc-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 60;
+      max-height: 200px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+    }
+    .mc-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: #0F172A;
+    }
+    .mc-opt:hover, .mc-opt.hi { background: #EFF6FF; color: #1D4ED8; }
+    .mc-opt-add { border-top: 1px dashed #E2E8F0; color: #1D4ED8; font-weight: 600; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+<body class="min-h-screen flex flex-col">
 
-  <!-- 상단 헤더 & KPI 바로가기 -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-sm">
-    <div class="max-w-[1440px] mx-auto px-4 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="text-lg">🧩</span>
-        <span class="font-bold tracking-tight text-base">RecipeManager</span>
-        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-          v2.8.1-Cloud
-        </span>
-      </div>
+  <!-- Topbar -->
+  <header class="bg-[#0F172A] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 shadow-md">
+    <div class="flex items-center gap-2.5">
+      <span class="text-xl">🧩</span>
+      <span class="font-extrabold tracking-tight text-base">RecipeManager</span>
+      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#2563EB] text-white">v2.8.2-Cloud</span>
+      <span id="autoBackupBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+        ⏱ 자동백업 대기
+      </span>
+    </div>
 
-      <!-- KPI 바로가기 -->
-      <div class="hidden lg:flex items-center gap-2 text-xs font-semibold">
-        <button onclick="applyQuickFilter('URGENT')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 hover:bg-rose-500/30 border border-rose-400/30 cursor-pointer">
-          🔴 긴급 <b id="kpiUrgent">0</b>
-        </button>
-        <button onclick="applyQuickFilter('FOLLOWUP')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 border border-amber-400/30 cursor-pointer">
-          🔔 오늘확인 <b id="kpiFollowup">0</b>
-        </button>
-        <button onclick="applyQuickFilter('OPEN')" class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-200 hover:bg-blue-500/30 border border-blue-400/30 cursor-pointer">
-          📋 미완료 <b id="kpiOpen">0</b>
-        </button>
-        <button onclick="applyQuickFilter('UNASSIGNED')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer">
-          📥 미배정 <b id="kpiUnassigned">0</b>
-        </button>
-        <button onclick="switchPage('recipe-check')" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30 border border-indigo-400/30 cursor-pointer">
-          🧩 H <b id="kpiHandler">0</b> · 📷 V <b id="kpiVision">0</b>
-        </button>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="exportBackupJson()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700 cursor-pointer">
-          💾 백업
-        </button>
-        <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700 cursor-pointer">
-          📥 복원
-          <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" />
-        </label>
-      </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="filterTodosFromKpi('urgent')" class="px-2.5 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#334155] text-xs font-semibold text-rose-300 cursor-pointer">
+        🔴 긴급 <span id="kpiUrgent">0</span>
+      </button>
+      <button onclick="filterTodosFromKpi('open')" class="px-2.5 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#334155] text-xs font-semibold text-sky-300 cursor-pointer">
+        📋 미완료 <span id="kpiOpen">0</span>
+      </button>
+      <button onclick="switchPage('recipe-check')" class="px-2.5 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#334155] text-xs font-semibold text-emerald-300 cursor-pointer">
+        🧩 레시피 <span id="kpiRecipes">0</span>
+      </button>
+      <div class="h-5 w-px bg-slate-700 mx-1"></div>
+      <button onclick="exportBackupJson()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">💾 백업</button>
+      <label class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">
+        📥 복원
+        <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+      </label>
     </div>
   </header>
 
-  <div class="max-w-[1440px] mx-auto px-4 py-4 flex flex-col md:flex-row gap-4">
+  <!-- App Shell -->
+  <div class="flex-1 flex flex-col md:flex-row max-w-[1600px] w-full mx-auto">
 
-    <!-- 좌측 사이드바 -->
-    <aside class="w-full md:w-52 shrink-0">
-      <nav class="bg-white rounded-2xl border border-slate-200 p-2 shadow-sm flex md:flex-col gap-1 overflow-x-auto">
-        <button onclick="switchPage('todos')" id="nav-todos" class="nav-active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition">
-          <span>✅</span> 할 일
-        </button>
-        <button onclick="switchPage('recipe-check')" id="nav-recipe-check" class="nav-inactive flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition">
-          <span>🔍</span> 레시피 확인
-        </button>
-        <button onclick="switchPage('register')" id="nav-register" class="nav-inactive flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition">
-          <span>➕</span> 레시피 등록 &amp; 매핑
-        </button>
-        <button onclick="switchPage('diff')" id="nav-diff" class="nav-inactive flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition">
-          <span>🚀</span> 횡전개 &amp; 설비
-        </button>
-        <button onclick="switchPage('master')" id="nav-master" class="nav-inactive flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition">
-          <span>🛠️</span> 기준정보
-        </button>
-        <button onclick="switchPage('settings')" id="nav-settings" class="nav-inactive flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition">
-          <span>⚙️</span> 입력/VLOOKUP 설정
-        </button>
-      </nav>
-      <p class="hidden md:block text-[11px] text-slate-400 mt-3 px-2 leading-relaxed">
-        * 브라우저 저장소(localStorage) 기반<br/>
-        * <kbd class="px-1 bg-slate-200 rounded text-slate-600">Ctrl+V</kbd> 이미지 첨부<br/>
-        * <kbd class="px-1 bg-slate-200 rounded text-slate-600">Ctrl+Enter</kbd> 즉시 저장
-      </p>
+    <!-- Sidebar -->
+    <aside class="w-full md:w-56 shrink-0 bg-slate-50 border-b md:border-b-0 md:border-r border-slate-200 p-3 space-y-1">
+      <button onclick="switchPage('todos')" id="nav-todos" class="nav-btn active">📋 할 일 (표·달력)</button>
+      <button onclick="switchPage('recipe-check')" id="nav-recipe-check" class="nav-btn">🔍 레시피 확인</button>
+      <button onclick="switchPage('recipe-reg')" id="nav-recipe-reg" class="nav-btn">➕ 레시피 등록 & 매핑</button>
+      <button onclick="switchPage('master')" id="nav-master" class="nav-btn">🛠️ 기준정보 관리</button>
+      <button onclick="switchPage('settings')" id="nav-settings" class="nav-btn">⚙️ 입력/VLOOKUP/백업</button>
+
+      <div class="pt-4 mt-4 border-t border-slate-200 px-2 space-y-1.5 text-[11px] text-slate-500">
+        <div class="font-bold text-slate-700">단축키 & 팁</div>
+        <div>• <b>Ctrl + Enter</b>: 즉시 저장</div>
+        <div>• <b>Ctrl + V</b>: 커서 위치 이미지 첨부</div>
+        <div>• <b>자동 백업</b>: 주기적 스냅샷</div>
+      </div>
     </aside>
 
-    <!-- 우측 메인 -->
-    <main class="flex-1 min-w-0 space-y-4">
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-5 overflow-x-hidden">
 
-      <!-- ================================================================== -->
-      <!-- 1. 할 일 (표+상세 / 계층 / 달력 / 완료숨기기 / 날짜별 묶기)        -->
-      <!-- ================================================================== -->
+      <!-- 1. TODOS PAGE -->
       <section id="page-todos" class="space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="switchTodoSub('table')" id="sub-table" class="sub-active px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">📋 표 목록 + 상세</button>
-            <button onclick="switchTodoSub('hierarchy')" id="sub-hierarchy" class="sub-inactive px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">🎯 큰 할 일 · 상세 계층</button>
-            <button onclick="switchTodoSub('calendar')" id="sub-calendar" class="sub-inactive px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">📅 달력 (월간)</button>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg font-extrabold text-slate-900">📋 할 일 관리</h1>
+            <p class="text-xs text-slate-500">업무 성격/상위 큰 할 일/우선순위 강조 · 프로젝트 선택 시 상위 잠금 · 커서 위치별 Ctrl+V 이미지 첨부</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
-              <input type="checkbox" id="todoHideDone" checked onchange="renderTodos()" class="accent-blue-600" /> 완료 숨기기
+            <input id="todoSearch" type="text" placeholder="통합 검색 (제목, 설비, Product, LOT, 의뢰자...)" class="input-base w-64" oninput="renderTodos()" />
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 px-2.5 py-1.5 rounded-lg cursor-pointer">
+              <input id="hideDoneToggle" type="checkbox" onchange="renderTodos()" />
+              🙈 완료 숨기기
             </label>
-            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
-              <input type="checkbox" id="todoGroupByDate" onchange="renderTodos()" class="accent-blue-600" /> 등록일별 묶기
-            </label>
-            <button onclick="openNewTodoModal()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
-              ➕ 새 할 일 등록
-            </button>
+            <button onclick="openNewTodoModal()" class="btn btn-primary">➕ 새 할 일 등록</button>
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="todoSearch" type="text" oninput="renderTodos()" placeholder="🔎 제목, 다음 행동, LOT ID, RCP ID, 의뢰자, 설비, PRODUCT 검색..." class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <select id="todoFilter" onchange="renderTodos()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-            <option value="ALL">전체 할 일</option>
-            <option value="OPEN">미완료만</option>
-            <option value="URGENT">긴급 미완료</option>
-            <option value="FOLLOWUP">🔔 확인일 도래</option>
-            <option value="UNASSIGNED">📥 미배정 보관함</option>
-            <option value="DONE">완료됨</option>
+        <!-- Todo Sub-tabs: Table / Hierarchy / Calendar -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchTodoSub('table')" id="sub-todo-table" class="btn btn-primary">📋 표 목록 + 상세</button>
+          <button onclick="switchTodoSub('hierarchy')" id="sub-todo-hierarchy" class="btn btn-secondary">🎯 큰 할 일 · 상세 할 일 계층</button>
+          <button onclick="switchTodoSub('calendar')" id="sub-todo-calendar" class="btn btn-secondary">📅 달력 (월간)</button>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          <!-- Left: Subviews Container -->
+          <div class="xl:col-span-7 space-y-3">
+            <!-- Subview 1: Table -->
+            <div id="todoSub-table" class="card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-3 font-bold">할 일 / 메타</th>
+                      <th class="py-2.5 px-2 font-bold w-24">성격</th>
+                      <th class="py-2.5 px-2 font-bold w-20">우선순위</th>
+                      <th class="py-2.5 px-2 font-bold w-24">기한</th>
+                      <th class="py-2.5 px-2 font-bold w-20">상태</th>
+                    </tr>
+                  </thead>
+                  <tbody id="todoTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Subview 2: Hierarchy Board (Big Project -> Sub Tasks) -->
+            <div id="todoSub-hierarchy" class="hidden space-y-3"></div>
+
+            <!-- Subview 3: Monthly Calendar + Unassigned Shelf -->
+            <div id="todoSub-calendar" class="hidden space-y-3">
+              <div class="card p-3 flex items-center justify-between">
+                <button onclick="shiftCalMonth(-1)" class="btn btn-secondary">◀ 이전 달</button>
+                <strong id="calMonthLabel" class="text-sm font-extrabold text-slate-900"></strong>
+                <button onclick="shiftCalMonth(1)" class="btn btn-secondary">다음 달 ▶</button>
+              </div>
+              <div id="calendarHeaderGrid" class="grid gap-1 text-center text-[11px] font-bold text-slate-600"></div>
+              <div id="calendarGrid" class="grid gap-1"></div>
+              <div class="card p-3 space-y-2">
+                <div class="text-xs font-extrabold text-slate-800">📥 미배정 보관함 (기한 미정 할 일)</div>
+                <div id="unassignedShelf" class="space-y-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Todo Detail -->
+          <div class="xl:col-span-5 card p-4" id="todoDetailPanel">
+            <div class="text-sm text-slate-500 text-center py-10">좌측 목록에서 할 일을 선택하면 상세 정보와 댓글이 표시됩니다.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. RECIPE CHECK PAGE -->
+      <section id="page-recipe-check" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg font-extrabold text-slate-900">🔍 레시피 확인 (가로 2단)</h1>
+            <p class="text-xs text-slate-500">선택한 레시피의 세부 정보, 파라미터, 이미지 추가 첨부(Ctrl+V), 댓글/이력을 관리합니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="rcSearch" type="text" placeholder="레시피명, 설비, Product, Step 검색..." class="input-base w-64" oninput="renderRecipeCheck()" />
+            <select id="rcTypeFilter" class="input-base w-32" onchange="renderRecipeCheck()">
+              <option value="ALL">전체 유형</option>
+              <option value="HANDLER">HANDLER</option>
+              <option value="VISION">VISION</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          <div class="xl:col-span-5 space-y-2" id="rcListContainer"></div>
+          <div class="xl:col-span-7 card p-4" id="rcDetailPanel">
+            <div class="text-sm text-slate-500 text-center py-10">좌측에서 레시피를 선택하세요.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. RECIPE REGISTER PAGE -->
+      <section id="page-recipe-reg" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg font-extrabold text-slate-900">➕ 레시피 등록 & 매핑</h1>
+            <p class="text-xs text-slate-500">복사 템플릿 불러오기 · VLOOKUP 자동 채우기 · 엑셀 Ctrl+V 일괄 등록 지원</p>
+          </div>
+          <button onclick="openExcelModal()" class="btn btn-primary">📋 엑셀 붙여넣기(Ctrl+V) 일괄 등록</button>
+        </div>
+
+        <!-- Copy Template Bar -->
+        <div class="card p-3.5 bg-indigo-50/70 border-indigo-200 flex flex-wrap items-center gap-3">
+          <span class="text-xs font-bold text-indigo-800">📂 기존 레시피에서 불러오기 (복사 템플릿):</span>
+          <select id="copyTemplateSelect" class="input-base w-72" onchange="applyCopyTemplate(this.value)">
+            <option value="">-- 복사할 레시피 선택 --</option>
           </select>
+          <span class="text-[11px] text-indigo-700">선택 시 Step, 설비, Product, 파라미터 표를 채워줍니다.</span>
         </div>
 
-        <!-- 1-1. 표 목록 + 우측 상세 -->
-        <div id="todoSub-table" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-          <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-700">할 일 목록</span>
-              <span id="todoCountBadge" class="text-[11px] font-semibold text-slate-500">0건</span>
+        <!-- Register Form -->
+        <div class="card p-5 space-y-4">
+          <!-- Line 1 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="md:col-span-2">
+              <label class="label-base">레시피명 * (입력 후 포커스 이동 시 VLOOKUP 자동 채우기)</label>
+              <input id="regName" type="text" class="input-base" placeholder="예: HDL_ALPHA_Step01_V2" onblur="runVlookupOnReg()" />
             </div>
-            <div id="todoTableContainer" class="divide-y divide-slate-100 max-h-[65vh] overflow-y-auto"></div>
-          </div>
-
-          <div id="todoDetailPanel" class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 h-fit">
-            <div class="text-xs font-bold text-slate-500 border-b border-slate-100 pb-2">세부 정보</div>
-            <div id="todoDetailBody" class="text-sm text-slate-400 py-8 text-center">좌측 목록에서 항목을 선택하세요.</div>
-          </div>
-        </div>
-
-        <!-- 1-2. 큰 할 일 · 상세 할 일 계층 -->
-        <div id="todoSub-hierarchy" class="hidden space-y-4"></div>
-
-        <!-- 1-3. 달력 (월간) + 미배정 보관함 -->
-        <div id="todoSub-calendar" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <button onclick="shiftMonth(-1)" class="px-3 py-1 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50 cursor-pointer">◀ 이전 달</button>
-              <strong id="calMonthLabel" class="text-sm font-bold text-slate-800"></strong>
-              <button onclick="shiftMonth(1)" class="px-3 py-1 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50 cursor-pointer">다음 달 ▶</button>
-            </div>
-            <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-500 border-b border-slate-200 pb-2 mb-1">
-              <div class="text-rose-600">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-600">토</div>
-            </div>
-            <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <div class="text-xs font-bold text-slate-700 mb-2">📥 미배정 보관함 (기한 미정 할 일)</div>
-            <div id="unassignedShelf" class="flex flex-wrap gap-2"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================== -->
-      <!-- 2. 레시피 확인 (가로 2단 Split, 연결 Vision↔Handler 클릭 조회)     -->
-      <!-- ================================================================== -->
-      <section id="page-recipe-check" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-sm text-slate-800">📋 레시피 목록</span>
-            <div class="flex gap-1 text-[11px] font-semibold">
-              <button onclick="setCheckFilter('ALL')" id="chk-ALL" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">전체</button>
-              <button onclick="setCheckFilter('HANDLER')" id="chk-HANDLER" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white cursor-pointer">Handler</button>
-              <button onclick="setCheckFilter('VISION')" id="chk-VISION" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Vision</button>
-            </div>
-          </div>
-          <input id="rcCheckSearch" type="text" oninput="renderRecipeCheck()" placeholder="레시피명, Step, 설비, Product 검색..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <div id="recipeCheckList" class="space-y-2 max-h-[68vh] overflow-y-auto pr-1"></div>
-        </div>
-
-        <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-            <span class="font-bold text-sm text-slate-800">🔍 선택 레시피 세부 정보</span>
-            <span id="rcDetailBadge" class="text-xs text-slate-400"></span>
-          </div>
-          <div id="recipeCheckDetail" class="text-sm text-slate-400 py-14 text-center">
-            좌측 목록에서 레시피를 선택하거나,<br/>연결된 Vision/Handler 칩을 클릭하면 이곳에 즉시 표시됩니다.
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================== -->
-      <!-- 3. 레시피 등록 & 매핑 (신규 엑셀 3종 + 기존 파라미터/이미지)       -->
-      <!-- ================================================================== -->
-      <section id="page-register" class="hidden space-y-4">
-        <!-- 복사 템플릿 & 엑셀 붙여넣기 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex-1 min-w-0">
-            <label class="block text-xs font-bold text-slate-600 mb-1">📂 복사 템플릿 (기존 레시피에서 불러오기)</label>
-            <select id="copyTemplateSelect" onchange="applyCopyTemplate(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-slate-50"></select>
-          </div>
-          <div class="shrink-0 sm:pt-5">
-            <button onclick="openExcelModal()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm cursor-pointer">
-              📋 엑셀 붙여넣기(Ctrl+V) 일괄 등록
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <h2 class="font-bold text-base text-slate-800">신규 레시피 등록</h2>
-            <span id="vlookupBadge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-700"></span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">레시피 유형 *</label>
-              <select id="fType" onchange="renderLinkSelector()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <label class="label-base">버전 (날짜 자동 채번)</label>
+              <input id="regVer" type="text" class="input-base" />
+            </div>
+          </div>
+
+          <!-- Line 2 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="label-base">Product (콤마 구분 · 자동완성)</label>
+              <div id="regProductWrap" class="mc-wrap" onclick="focusMc('regProduct')">
+                <div id="regProductChips" class="mc-chips"></div>
+                <input id="regProductInput" class="mc-input" type="text" autocomplete="off" placeholder="Product 선택/입력 후 Enter"
+                  onfocus="openMc('regProduct')" oninput="onMcInput('regProduct')" onkeydown="onMcKeydown(event,'regProduct')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('regProduct')">▾</button>
+                <div id="regProductDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="regProduct" type="hidden" />
+            </div>
+            <div>
+              <label class="label-base">Step</label>
+              <div id="regStepWrap" class="mc-wrap" onclick="focusMc('regStep')">
+                <div id="regStepChips" class="mc-chips"></div>
+                <input id="regStepInput" class="mc-input" type="text" autocomplete="off" placeholder="Step 선택/입력"
+                  onfocus="openMc('regStep')" oninput="onMcInput('regStep')" onkeydown="onMcKeydown(event,'regStep')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('regStep')">▾</button>
+                <div id="regStepDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="regStep" type="hidden" />
+            </div>
+            <div>
+              <label class="label-base">Code (DeviceCode)</label>
+              <div id="regCodeWrap" class="mc-wrap" onclick="focusMc('regCode')">
+                <div id="regCodeChips" class="mc-chips"></div>
+                <input id="regCodeInput" class="mc-input" type="text" autocomplete="off" placeholder="Code 선택/입력"
+                  onfocus="openMc('regCode')" oninput="onMcInput('regCode')" onkeydown="onMcKeydown(event,'regCode')" onblur="runVlookupOnReg()" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('regCode')">▾</button>
+                <div id="regCodeDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="regCode" type="hidden" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="label-base">셋업 설비 (콤마 구분 · 자동완성)</label>
+              <div id="regEqpWrap" class="mc-wrap" onclick="focusMc('regEqp')">
+                <div id="regEqpChips" class="mc-chips"></div>
+                <input id="regEqpInput" class="mc-input" type="text" autocomplete="off" placeholder="예: EQP-01 입력 후 Enter"
+                  onfocus="openMc('regEqp')" oninput="onMcInput('regEqp')" onkeydown="onMcKeydown(event,'regEqp')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('regEqp')">▾</button>
+                <div id="regEqpDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="regEqp" type="hidden" />
+            </div>
+            <div>
+              <label class="label-base">작업자</label>
+              <input id="regActor" type="text" class="input-base" value="유철형" />
+            </div>
+            <div>
+              <label class="label-base">요구 사항 / 변경 사유</label>
+              <input id="regReq" type="text" class="input-base" placeholder="예: 양산 Align 개선" />
+            </div>
+          </div>
+
+          <!-- Extra -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="label-base">유형</label>
+              <select id="regType" class="input-base">
                 <option value="HANDLER">HANDLER</option>
                 <option value="VISION">VISION</option>
               </select>
             </div>
-            <div class="lg:col-span-2">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">레시피 명칭 * <span class="text-blue-600 font-normal">(입력 후 벗어나면 VLOOKUP 자동 채움)</span></label>
-              <input id="fName" type="text" onblur="runVlookup()" placeholder="예: HDL_ALPHA_Step01_V2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <div>
+              <label class="label-base">셋업일</label>
+              <div class="flex items-center gap-2">
+                <input id="regSetupDate" type="date" class="input-base" />
+                <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 whitespace-nowrap cursor-pointer">
+                  <input id="regSetupUnknown" type="checkbox" onchange="toggleSetupDateUnknown()" />
+                  날짜 모름
+                </label>
+              </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">버전 (비우면 자동채번)</label>
-              <input id="fVersion" type="text" placeholder="v.20261219_1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <label class="label-base">연결 레시피 (Vision/Handler 이름)</label>
+              <input id="regLinked" type="text" class="input-base" placeholder="예: VIS_CAM1_V1" />
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Step</label>
-              <input id="fStep" type="text" placeholder="예: Step01_Align" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">셋업 설비 (콤마 구분)</label>
-              <input id="fEquipments" type="text" placeholder="예: EQP-01, EQP-02" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">사용 Product (콤마 구분)</label>
-              <input id="fProducts" type="text" placeholder="예: PROD_A" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            </div>
+          <div>
+            <label class="label-base">설명 / 메모</label>
+            <textarea id="regDesc" rows="2" class="input-base" placeholder="레시피 설명을 입력하세요."></textarea>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">셋업일</label>
-              <input id="fSetupDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">연결 레시피 (선택)</label>
-              <select id="fLinkedId" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">설명 / 메모</label>
-              <input id="fDesc" type="text" placeholder="양산 기본 세팅 등" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <!-- 파라미터 표 -->
-          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2">
+          <!-- Parameters -->
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-700">🔧 주요 파라미터 표</span>
-              <button type="button" onclick="addParamRow()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold cursor-pointer">+ 행 추가</button>
+              <span class="text-xs font-bold text-slate-700">파라미터 표</span>
+              <button type="button" onclick="addRegParamRow()" class="btn btn-secondary">➕ 행 추가</button>
             </div>
-            <div id="paramRows" class="space-y-1.5"></div>
+            <div id="regParamRows" class="space-y-1.5"></div>
           </div>
 
-          <!-- Ctrl+V 이미지 첨부 -->
-          <div class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-3">
-            <label class="flex items-center gap-2 text-xs font-semibold text-blue-800 cursor-pointer">
-              <input type="checkbox" id="recPasteArmed" checked class="accent-blue-600" />
-              체크 후 <kbd class="px-1.5 py-0.5 bg-white border border-blue-200 rounded">Ctrl + V</kbd> 캡처 이미지 첨부
-            </label>
-            <div id="draftThumbs" class="flex flex-wrap gap-2 mt-2"></div>
+          <!-- Paste Image -->
+          <div id="regPasteZone" tabindex="0" onclick="setPasteTarget('reg_new')" onfocusin="setPasteTarget('reg_new')"
+               class="border-2 border-dashed border-slate-300 rounded-xl p-3 text-center cursor-pointer transition">
+            <div class="text-xs font-semibold text-slate-600">🖼️ 여기를 클릭한 뒤 <b>Ctrl + V</b>로 캡처 이미지를 첨부하세요.</div>
+            <div id="regImagesPreview" class="flex flex-wrap gap-2 mt-2 justify-center"></div>
           </div>
 
           <div class="flex justify-end gap-2">
-            <button type="button" onclick="resetRecForm()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold cursor-pointer">초기화</button>
-            <button type="button" onclick="saveRecipe()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">💾 레시피 저장</button>
+            <button onclick="resetRegForm()" class="btn btn-secondary">초기화</button>
+            <button onclick="saveNewRecipe()" class="btn btn-primary">💾 레시피 저장</button>
           </div>
         </div>
       </section>
 
-      <!-- ================================================================== -->
-      <!-- 4. 횡전개 & 설비 매트릭스                                          -->
-      <!-- ================================================================== -->
-      <section id="page-diff" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h2 class="font-bold text-base text-slate-800 mb-3">🚀 다중 설비 셋업 매트릭스</h2>
-          <div id="eqMatrixContainer" class="overflow-x-auto"></div>
-        </div>
-      </section>
-
-      <!-- ================================================================== -->
-      <!-- 5. 기준정보 (Master Data)                                          -->
-      <!-- ================================================================== -->
+      <!-- 4. MASTER DATA PAGE -->
       <section id="page-master" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <h2 class="font-bold text-base text-slate-800">🛠️ 기준정보 관리 (Master Data)</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <select id="masterCat" onchange="renderMasterList()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
-              <option value="Equipment">Equipment (설비)</option>
-              <option value="Product">Product (제품)</option>
-              <option value="Step">Step (공정)</option>
-              <option value="Department">Department (부서)</option>
-              <option value="Assignee">Assignee (담당자)</option>
+        <div>
+          <h1 class="text-lg font-extrabold text-slate-900">🛠️ 기준정보 관리</h1>
+          <p class="text-xs text-slate-500">Product, Step, Equipment, 담당자, 의뢰부서 기준값을 관리합니다.</p>
+        </div>
+        <div class="card p-4 space-y-4">
+          <div class="flex flex-wrap gap-2">
+            <select id="masterCat" class="input-base w-40">
+              <option value="product">Product</option>
+              <option value="step">Step</option>
+              <option value="code">Code</option>
+              <option value="equipment">Equipment</option>
+              <option value="rcpId">RCP ID</option>
+              <option value="lotId">LOT ID</option>
+              <option value="dept">의뢰부서</option>
+              <option value="requester">의뢰자</option>
+              <option value="assignee">담당자</option>
             </select>
-            <input id="masterItemsInput" type="text" placeholder="콤마로 여러 항목 추가 (예: EQP-05, EQP-06)" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            <button onclick="addMasterItems()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold cursor-pointer">추가</button>
+            <input id="masterVal" type="text" class="input-base w-60" placeholder="새 기준정보 이름 입력" />
+            <button onclick="addMasterItem()" class="btn btn-primary">➕ 추가</button>
           </div>
-          <div id="masterListContainer" class="flex flex-wrap gap-2"></div>
+          <div id="masterListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
         </div>
       </section>
 
-      <!-- ================================================================== -->
-      <!-- 6. 입력 / VLOOKUP / 복사 템플릿 커스텀 설정                        -->
-      <!-- ================================================================== -->
+      <!-- 5. SETTINGS & AUTO BACKUP PAGE -->
       <section id="page-settings" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div>
-            <h2 class="font-bold text-base text-slate-800">1. VLOOKUP (자동 채우기) 규칙 설정</h2>
-            <p class="text-xs text-slate-500">구분자와 단어 위치(1부터 시작)를 지정해 레시피명에서 기준 키를 추출합니다.</p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">매칭 방식</label>
-              <select id="cfgVlMode" onchange="saveSettings(); testVlookupPreview();" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-                <option value="token">특정 위치 단어(토큰) 일치</option>
-                <option value="prefix">앞부분 N개 단어 일치</option>
-                <option value="contains">특정 글자 포함</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">구분자</label>
-              <input id="cfgVlDelim" type="text" value="_" oninput="saveSettings(); testVlookupPreview();" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">기준 위치 (1부터 시작)</label>
-              <input id="cfgVlIndex" type="number" min="1" value="2" oninput="saveSettings(); testVlookupPreview();" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="cfgVlFillStep" onchange="saveSettings()" class="accent-blue-600" /> Step 채우기</label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="cfgVlFillEq" onchange="saveSettings()" class="accent-blue-600" /> 설비 채우기</label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="cfgVlFillProd" onchange="saveSettings()" class="accent-blue-600" /> Product 채우기</label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="cfgVlOnlyEmpty" onchange="saveSettings()" class="accent-blue-600" /> 빈 칸만 채우기 (기존 입력 보호)</label>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-            <div class="text-xs font-bold text-slate-600">🧪 규칙 테스트 미리보기</div>
-            <input id="cfgVlTest" type="text" value="HDL_ALPHA_Step02_V3" oninput="testVlookupPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white" />
-            <div id="cfgVlPreviewResult" class="text-xs text-slate-700"></div>
-          </div>
+        <div>
+          <h1 class="text-lg font-extrabold text-slate-900">⚙️ 입력 / VLOOKUP / 자동 백업 설정</h1>
+          <p class="text-xs text-slate-500">VLOOKUP 규칙, 엑셀 붙여넣기 순서, 복사 템플릿 옵션, 주기적 자동 백업을 커스텀합니다.</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h2 class="font-bold text-base text-slate-800">2. 엑셀 붙여넣기(일괄 등록) 컬럼 순서</h2>
-          <div id="excelColConfig" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
-          <div class="flex flex-wrap items-center gap-4 text-xs font-semibold">
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="cfgExcelSkipHeader" onchange="saveSettings()" class="accent-blue-600" /> 첫 줄(헤더) 자동 무시</label>
-            <div class="flex items-center gap-2">
-              <span class="text-slate-600">중복 처리:</span>
-              <select id="cfgExcelDupMode" onchange="saveSettings()" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
-                <option value="skip">건너뛰기</option>
-                <option value="overwrite">덮어쓰기</option>
-              </select>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Auto Backup Settings -->
+          <div class="card p-4 space-y-3 border-emerald-200 bg-emerald-50/30">
+            <h2 class="text-sm font-extrabold text-emerald-900">⏱ 주기적 자동 백업 설정</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <input id="cfgAutoBackupEnabled" type="checkbox" />
+                자동 백업 활성화
+              </label>
+              <div>
+                <label class="label-base">백업 주기 (분)</label>
+                <select id="cfgAutoBackupMinutes" class="input-base">
+                  <option value="5">5분마다</option>
+                  <option value="10">10분마다</option>
+                  <option value="30">30분마다</option>
+                  <option value="60">1시간마다</option>
+                  <option value="1440">24시간마다</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="saveSettings()" class="btn btn-primary">설정 저장</button>
+              <button onclick="createAutoBackupSnapshot('수동 스냅샷')" class="btn btn-secondary">지금 스냅샷 저장</button>
+            </div>
+            <div class="border-t border-emerald-200 pt-3">
+              <div class="text-xs font-bold text-slate-700 mb-2">최근 자동 백업 스냅샷 (최대 10개 보관)</div>
+              <div id="backupSnapshotList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
             </div>
           </div>
-        </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h2 class="font-bold text-base text-slate-800">3. 복사 템플릿 설정</h2>
-          <div class="flex flex-wrap items-center gap-4 text-xs font-semibold">
-            <div class="flex items-center gap-2">
-              <span class="text-slate-600">이름 접미사:</span>
-              <input id="cfgCopySuffix" type="text" value="_COPY" oninput="saveSettings()" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs" />
+          <!-- VLOOKUP Settings -->
+          <div class="card p-4 space-y-3">
+            <h2 class="text-sm font-extrabold text-slate-800">🔎 VLOOKUP 자동 채우기 규칙</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="label-base">구분자</label>
+                <input id="cfgDelim" type="text" class="input-base" value="_" />
+              </div>
+              <div>
+                <label class="label-base">매칭 방식</label>
+                <select id="cfgMatchMode" class="input-base">
+                  <option value="token">특정 위치 단어 (예: 2번째)</option>
+                  <option value="prefix">앞부분 N개 단어</option>
+                  <option value="contains">특정 글자 포함</option>
+                </select>
+              </div>
+              <div>
+                <label class="label-base">기준 위치 / 개수 (1부터)</label>
+                <input id="cfgTokenIdx" type="number" min="1" class="input-base" value="2" />
+              </div>
+              <div>
+                <label class="label-base">복사 템플릿 접미사</label>
+                <input id="cfgCopySuffix" type="text" class="input-base" value="_COPY" />
+              </div>
             </div>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="cfgCopyDesc" onchange="saveSettings()" class="accent-blue-600" /> 설명 복사</label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="cfgCopyParams" onchange="saveSettings()" class="accent-blue-600" /> 파라미터 표 복사</label>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+              <input id="cfgOnlyEmpty" type="checkbox" checked />
+              이미 직접 입력한 칸은 덮어쓰지 않고 빈 칸만 채우기
+            </label>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
+              <label class="label-base">미리보기 테스트 (샘플 레시피명 입력)</label>
+              <div class="flex gap-2">
+                <input id="vlookupTestInput" type="text" class="input-base" placeholder="예: HDL_ALPHA_Step01_V2" />
+                <button onclick="testVlookupPreview()" class="btn btn-secondary whitespace-nowrap">테스트</button>
+              </div>
+              <div id="vlookupTestResult" class="text-xs text-blue-700 font-semibold"></div>
+            </div>
+            <button onclick="saveSettings()" class="btn btn-primary">설정 저장</button>
           </div>
         </div>
       </section>
@@ -397,717 +585,1251 @@
     </main>
   </div>
 
-  <!-- 새 할 일 등록 모달 -->
-  <div id="newTodoModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-5 space-y-3 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <h3 class="font-bold text-base text-slate-800">➕ 새 할 일 등록</h3>
-        <button onclick="closeNewTodoModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">×</button>
+  <!-- New Todo Modal -->
+  <div id="newTodoModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-xl p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h2 class="text-base font-extrabold text-slate-900">➕ 새 할 일 등록</h2>
+        <button onclick="closeNewTodoModal()" class="btn btn-secondary">닫기</button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">할 일 제목 *</label><input id="mTodoTitle" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+
+      <!-- Highlight Box: Work Type / Parent / Priority -->
+      <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 grid grid-cols-1 md:grid-cols-3 gap-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">업무 성격</label>
-          <select id="mTodoWorkType" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-            <option value="일반/단독 실행">일반/단독 실행</option>
-            <option value="프로젝트/큰 납기">🎯 프로젝트/큰 납기</option>
+          <label class="label-base text-indigo-800">업무 성격</label>
+          <select id="ntWorkType" class="input-base" onchange="syncParentLock('new')">
+            <option value="TASK">일반/단독 실행</option>
+            <option value="PROJECT">🎯 프로젝트/큰 납기</option>
+          </select>
+        </div>
+        <div>
+          <label class="label-base text-indigo-800">상위 큰 할 일</label>
+          <select id="ntParent" class="input-base"></select>
+        </div>
+        <div>
+          <label class="label-base text-indigo-800">우선순위</label>
+          <select id="ntPriority" class="input-base">
+            <option value="보통">보통</option>
+            <option value="긴급">🔴 긴급</option>
+            <option value="낮음">낮음</option>
           </select>
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">상위 큰 할 일</label><select id="mTodoParent" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">👉 다음 행동</label><input id="mTodoNext" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">LOT ID</label><input id="mTodoLotId" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">RCP ID</label><input id="mTodoRecipeId" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">담당자</label><input id="mTodoAssignee" type="text" value="유철형" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">목표 기한</label><input id="mTodoDue" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">다음 확인일</label><input id="mTodoFollowup" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">우선순위</label><select id="mTodoPrio" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>보통</option><option>긴급</option><option>낮음</option></select></div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">설비</label><input id="mTodoEq" type="text" placeholder="EQP-01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Product</label><input id="mTodoProd" type="text" placeholder="PROD_A" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
-        <div class="flex items-end pb-2">
-          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
-            <input type="checkbox" id="mTodoUnassigned" class="accent-blue-600" /> 📥 기한 미정 (미배정)
-          </label>
+
+      <!-- 8-line Layout -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <div class="md:col-span-2">
+          <label class="label-base">제목 *</label>
+          <input id="ntTitle" type="text" class="input-base" placeholder="할 일 제목을 입력하세요" />
+        </div>
+        <div>
+          <label class="label-base">담당자</label>
+          <input id="ntAssignee" type="text" class="input-base" value="유철형" />
         </div>
       </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <div>
+          <label class="label-base">Product</label>
+          <div id="ntProductWrap" class="mc-wrap" onclick="focusMc('ntProduct')">
+            <div id="ntProductChips" class="mc-chips"></div>
+            <input id="ntProductInput" class="mc-input" type="text" autocomplete="off" placeholder="Product 선택/입력"
+              onfocus="openMc('ntProduct')" oninput="onMcInput('ntProduct')" onkeydown="onMcKeydown(event,'ntProduct')" />
+            <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('ntProduct')">▾</button>
+            <div id="ntProductDrop" class="mc-dropdown hidden"></div>
+          </div>
+          <input id="ntProduct" type="hidden" />
+        </div>
+        <div>
+          <label class="label-base">Step</label>
+          <div id="ntStepWrap" class="mc-wrap" onclick="focusMc('ntStep')">
+            <div id="ntStepChips" class="mc-chips"></div>
+            <input id="ntStepInput" class="mc-input" type="text" autocomplete="off" placeholder="Step 선택/입력"
+              onfocus="openMc('ntStep')" oninput="onMcInput('ntStep')" onkeydown="onMcKeydown(event,'ntStep')" />
+            <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('ntStep')">▾</button>
+            <div id="ntStepDrop" class="mc-dropdown hidden"></div>
+          </div>
+          <input id="ntStep" type="hidden" />
+        </div>
+        <div>
+          <label class="label-base">Code</label>
+          <div id="ntCodeWrap" class="mc-wrap" onclick="focusMc('ntCode')">
+            <div id="ntCodeChips" class="mc-chips"></div>
+            <input id="ntCodeInput" class="mc-input" type="text" autocomplete="off" placeholder="Code 선택/입력"
+              onfocus="openMc('ntCode')" oninput="onMcInput('ntCode')" onkeydown="onMcKeydown(event,'ntCode')" />
+            <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('ntCode')">▾</button>
+            <div id="ntCodeDrop" class="mc-dropdown hidden"></div>
+          </div>
+          <input id="ntCode" type="hidden" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <div>
+          <label class="label-base">설비</label>
+          <div id="ntEqpWrap" class="mc-wrap" onclick="focusMc('ntEqp')">
+            <div id="ntEqpChips" class="mc-chips"></div>
+            <input id="ntEqpInput" class="mc-input" type="text" autocomplete="off" placeholder="설비 선택/입력 후 Enter"
+              onfocus="openMc('ntEqp')" oninput="onMcInput('ntEqp')" onkeydown="onMcKeydown(event,'ntEqp')" />
+            <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('ntEqp')">▾</button>
+            <div id="ntEqpDrop" class="mc-dropdown hidden"></div>
+          </div>
+          <input id="ntEqp" type="hidden" />
+        </div>
+        <div>
+          <label class="label-base">RCP ID</label>
+          <div id="ntRcpWrap" class="mc-wrap" onclick="focusMc('ntRcp')">
+            <div id="ntRcpChips" class="mc-chips"></div>
+            <input id="ntRcpInput" class="mc-input" type="text" autocomplete="off" placeholder="RCP ID 선택/입력"
+              onfocus="openMc('ntRcp')" oninput="onMcInput('ntRcp')" onkeydown="onMcKeydown(event,'ntRcp')" />
+            <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('ntRcp')">▾</button>
+            <div id="ntRcpDrop" class="mc-dropdown hidden"></div>
+          </div>
+          <input id="ntRcp" type="hidden" />
+        </div>
+        <div>
+          <label class="label-base">LOT ID</label>
+          <div id="ntLotWrap" class="mc-wrap" onclick="focusMc('ntLot')">
+            <div id="ntLotChips" class="mc-chips"></div>
+            <input id="ntLotInput" class="mc-input" type="text" autocomplete="off" placeholder="LOT ID 선택/입력"
+              onfocus="openMc('ntLot')" oninput="onMcInput('ntLot')" onkeydown="onMcKeydown(event,'ntLot')" />
+            <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('ntLot')">▾</button>
+            <div id="ntLotDrop" class="mc-dropdown hidden"></div>
+          </div>
+          <input id="ntLot" type="hidden" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div>
+          <label class="label-base">의뢰부서</label>
+          <div id="ntDeptWrap" class="mc-wrap" onclick="focusMc('ntDept')">
+            <div id="ntDeptChips" class="mc-chips"></div>
+            <input id="ntDeptInput" class="mc-input" type="text" autocomplete="off" placeholder="의뢰부서 선택/입력"
+              onfocus="openMc('ntDept')" oninput="onMcInput('ntDept')" onkeydown="onMcKeydown(event,'ntDept')" />
+            <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('ntDept')">▾</button>
+            <div id="ntDeptDrop" class="mc-dropdown hidden"></div>
+          </div>
+          <input id="ntDept" type="hidden" />
+        </div>
+        <div>
+          <label class="label-base">의뢰자</label>
+          <div id="ntReqWrap" class="mc-wrap" onclick="focusMc('ntReq')">
+            <div id="ntReqChips" class="mc-chips"></div>
+            <input id="ntReqInput" class="mc-input" type="text" autocomplete="off" placeholder="의뢰자 선택/입력"
+              onfocus="openMc('ntReq')" oninput="onMcInput('ntReq')" onkeydown="onMcKeydown(event,'ntReq')" />
+            <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('ntReq')">▾</button>
+            <div id="ntReqDrop" class="mc-dropdown hidden"></div>
+          </div>
+          <input id="ntReq" type="hidden" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <div><label class="label-base">다음 확인일</label><input id="ntFollowUp" type="date" class="input-base" /></div>
+        <div class="md:col-span-2"><label class="label-base">다음 행동</label><input id="ntNextAction" type="text" class="input-base" /></div>
+      </div>
+
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">세부 내용</label>
-        <textarea id="mTodoDetail" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        <label class="label-base">세부 내용</label>
+        <textarea id="ntDetail" rows="3" class="input-base"></textarea>
       </div>
+
+      <div id="ntPasteZone" tabindex="0" onclick="setPasteTarget('todo_new')" onfocusin="setPasteTarget('todo_new')"
+           class="border-2 border-dashed border-slate-300 rounded-xl p-3 text-center cursor-pointer">
+        <div class="text-xs font-semibold text-slate-600">🖼️ 여기를 클릭 후 <b>Ctrl + V</b>로 이미지 첨부</div>
+        <div id="ntImagesPreview" class="flex flex-wrap gap-2 mt-2 justify-center"></div>
+      </div>
+
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeNewTodoModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold cursor-pointer">취소</button>
-        <button onclick="submitNewTodo()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">저장하기 (Ctrl+Enter)</button>
+        <button onclick="closeNewTodoModal()" class="btn btn-secondary">취소</button>
+        <button onclick="submitNewTodo()" class="btn btn-primary">💾 등록 (Ctrl+Enter)</button>
       </div>
     </div>
   </div>
 
-  <!-- 레시피 수정 이력 모달 -->
-  <div id="histModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-5 space-y-3 max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <h3 id="histModalTitle" class="font-bold text-base text-slate-800">📜 레시피 수정 이력</h3>
-        <button onclick="document.getElementById('histModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">×</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <input id="histActor" type="text" value="유철형" placeholder="작업자" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-        <input id="histDetail" type="text" placeholder="이력 내용 입력..." class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-      </div>
-      <div class="flex justify-end">
-        <button onclick="addHistoryEntry()" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold cursor-pointer">이력 추가</button>
-      </div>
-      <div id="histList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden text-xs"></div>
-    </div>
-  </div>
-
-  <!-- 엑셀 붙여넣기 모달 -->
-  <div id="excelModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full p-5 space-y-3">
+  <!-- Excel Paste Modal -->
+  <div id="excelModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-xl p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-800">📋 엑셀 붙여넣기 일괄 등록</h3>
-        <button onclick="document.getElementById('excelModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">×</button>
+        <h2 class="text-base font-extrabold text-slate-900">📋 엑셀 붙여넣기(Ctrl+V) 일괄 등록</h2>
+        <button onclick="closeExcelModal()" class="btn btn-secondary">닫기</button>
       </div>
-      <div id="excelOrderHint" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl p-2.5"></div>
-      <textarea id="excelPasteArea" rows="6" placeholder="엑셀에서 복사(Ctrl+C)한 표를 그대로 붙여넣기(Ctrl+V) 하세요." class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono"></textarea>
+      <p class="text-xs text-slate-500">순서: <b>유형 | 레시피명 | Step | 설비 | Product | 버전 | 설명</b> (탭 구분)</p>
+      <textarea id="excelPasteArea" rows="6" class="input-base font-mono text-xs" placeholder="엑셀에서 범위를 복사(Ctrl+C) 후 여기에 붙여넣기(Ctrl+V) 하세요."></textarea>
       <div class="flex justify-end gap-2">
-        <button onclick="document.getElementById('excelModal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold cursor-pointer">취소</button>
-        <button onclick="processExcelBulk()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold cursor-pointer">일괄 등록 실행</button>
+        <button onclick="closeExcelModal()" class="btn btn-secondary">취소</button>
+        <button onclick="importExcelRecipes()" class="btn btn-primary">일괄 등록 실행</button>
       </div>
     </div>
   </div>
 
-  <!-- 이미지 라이트박스 -->
-  <div id="imgModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4 cursor-zoom-out">
-    <img id="imgModalSrc" src="" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl border border-white/20" />
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="hidden fixed inset-0 bg-slate-900/80 z-[60] flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+    <img id="lightboxImg" src="" class="max-w-full max-h-[90vh] rounded-lg shadow-2xl border border-white/20" />
   </div>
 
-  <!-- 토스트 -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[#0F172A] text-white text-xs font-bold shadow-lg"></div>
 
   <script>
-    const KEY_DATA = "rm_v281_full_data";
-    const KEY_CFG = "rm_v281_full_cfg";
+    const KEY_DATA = "rm_v282_full_data";
+    const KEY_CFG = "rm_v282_full_cfg";
+    const KEY_BACKUPS = "rm_v282_auto_backups";
     const todayStr = () => new Date().toISOString().slice(0, 10);
+    const nowTimeStr = () => new Date().toLocaleString("ko-KR");
 
     const DEFAULT_CFG = {
-      vlMode: "token", vlDelim: "_", vlIndex: 2,
-      vlFillStep: true, vlFillEq: true, vlFillProd: true, vlOnlyEmpty: true,
-      excelCols: ["type", "name", "step", "equipments", "products", "version", "desc"],
-      excelSkipHeader: false, excelDupMode: "skip",
-      copySuffix: "_COPY", copyDesc: true, copyParams: true
+      delim: "_",
+      matchMode: "token",
+      tokenIdx: 2,
+      copySuffix: "_COPY",
+      onlyEmpty: true,
+      autoBackupEnabled: true,
+      autoBackupMinutes: 10
     };
-    const COL_LABELS = { none:"(무시)", type:"유형", name:"레시피명*", step:"Step", equipments:"설비", products:"Product", version:"버전", desc:"설명" };
 
-    const SEED_DATA = {
+    const DEFAULT_DATA = {
       todos: [
-        { id: 101, title: "PROD_ALPHA 양산 셋업", workType: "프로젝트/큰 납기", parentId: null, nextAction: "Vision Align 조건 최종 확인", lotId: "LOT-2612A", recipeId: "HDL_ALPHA_Step01_V1", assignee: "유철형", dueDate: todayStr(), followupDate: todayStr(), priority: "긴급", status: "진행중", equipment: "EQP-01", product: "PROD_ALPHA", unassigned: false, detail: "신규 라인 양산 셋업 총괄", createdAt: todayStr() },
-        { id: 102, title: "EQP-01 Threshold 파라미터 점검", workType: "일반/단독 실행", parentId: 101, nextAction: "샘플 10매 테스트 결과 정리", lotId: "LOT-2612A", recipeId: "VIS_BETA_Inspect_V1", assignee: "유철형", dueDate: todayStr(), followupDate: "", priority: "보통", status: "미완료", equipment: "EQP-01", product: "PROD_ALPHA", unassigned: false, detail: "Threshold 128 → 135 테스트", createdAt: todayStr() },
-        { id: 103, title: "구버전 백업 폴더 정리", workType: "일반/단독 실행", parentId: null, nextAction: "중복 파일 삭제", lotId: "", recipeId: "", assignee: "유철형", dueDate: "", followupDate: "", priority: "낮음", status: "미완료", equipment: "", product: "", unassigned: true, detail: "시간 날 때 진행", createdAt: todayStr() }
+        {
+          id: 1, workType: "PROJECT", parentId: "", priority: "긴급",
+          title: "ALPHA 양산 Align 레시피 셋업 프로젝트", assignee: "유철형",
+          product: "PROD_A", step: "Step01_Align", code: "AAA",
+          eqp: "EQP-01, EQP-02", rcpId: "HDL_ALPHA_V1", lotId: "LOT-2026-01",
+          dept: "공정기술", req: "김엔지", due: todayStr(), dueUnknown: false,
+          status: "진행중", followUp: todayStr(), nextAction: "EQP-02 검증 완료",
+          detail: "양산 Align 기준값 확정 및 횡전개", images: [], comments: []
+        },
+        {
+          id: 2, workType: "TASK", parentId: 1, priority: "보통",
+          title: "Threshold 파라미터 최적화 테스트", assignee: "유철형",
+          product: "PROD_A", step: "Step01_Align", code: "AAA",
+          eqp: "EQP-01", rcpId: "HDL_ALPHA_V1", lotId: "LOT-2026-02",
+          dept: "공정기술", req: "이담당", due: todayStr(), dueUnknown: false,
+          status: "접수", followUp: "", nextAction: "128→140 비교",
+          detail: "오차 범위 확인", images: [], comments: []
+        }
       ],
       recipes: [
-        { id: 1, type: "HANDLER", name: "HDL_ALPHA_Step01_V1", version: "v.20261215_1", step: "Step01_Align", equipments: "EQP-01, EQP-02", products: "PROD_ALPHA", setupDate: "2026-12-15", desc: "양산 기본 Align 세팅", linkedIds: [2], params: [{key:"SampleThickness", val:"725um"}, {key:"AlignMethod", val:"Edge"}], images: [], history: [{at:"2026-12-15 10:00", actor:"유철형", detail:"최초 양산 등록"}] },
-        { id: 2, type: "VISION", name: "VIS_BETA_Inspect_V1", version: "v.20261218_1", step: "Step02_Inspect", equipments: "EQP-01, EQP-03", products: "PROD_ALPHA", setupDate: "2026-12-18", desc: "외관 검사 기본 세팅", linkedIds: [1], params: [{key:"Threshold", val:"128"}, {key:"Exposure", val:"2500us"}], images: [], history: [{at:"2026-12-18 14:20", actor:"유철형", detail:"Threshold 128 확정"}] }
+        {
+          id: 101, type: "HANDLER", name: "HDL_ALPHA_Step01_V1", version: "v.20261219_1",
+          product: "PROD_A", step: "Step01_Align", code: "AAA",
+          eqp: "EQP-01, EQP-02", actor: "유철형", req: "초기 양산 셋업",
+          setupDate: todayStr(), setupUnknown: false, linked: "VIS_CAM1_V1",
+          desc: "양산 Align 기본 세팅",
+          params: [{ k: "Threshold", v: "128", n: "기본값" }, { k: "Exposure", v: "25", n: "" }],
+          images: [], comments: [], history: [{ at: nowTimeStr(), actor: "유철형", msg: "초기 등록" }]
+        }
       ],
       master: {
-        Equipment: ["EQP-01", "EQP-02", "EQP-03", "EQP-04"],
-        Product: ["PROD_ALPHA", "PROD_BETA"],
-        Step: ["Step01_Align", "Step02_Inspect"],
-        Department: ["공정기술팀", "양산팀"],
-        Assignee: ["유철형"]
+        product: ["PROD_A", "PROD_B"],
+        step: ["Step01_Align", "Step02_Inspect"],
+        code: ["AAA", "BBB"],
+        equipment: ["EQP-01", "EQP-02", "EQP-03"],
+        rcpId: ["HDL_ALPHA_V1", "VIS_CAM1_V1"],
+        lotId: ["LOT-2026-01", "LOT-2026-02"],
+        dept: ["공정기술", "설비기술", "비전기술"],
+        requester: ["김엔지", "이담당"],
+        assignee: ["유철형", "김엔지", "이담당"]
       }
     };
 
-    let data = JSON.parse(JSON.stringify(SEED_DATA));
-    let cfg = { ...DEFAULT_CFG };
-    let selectedTodoId = null;
-    let selectedRecipeId = null;
-    let histRecipeId = null;
-    let checkFilter = "HANDLER";
-    let draftImages = [];
-    let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+    let data = DEFAULT_DATA;
+    let cfg = DEFAULT_CFG;
+    let selectedTodoId = 1;
+    let selectedRecipeId = 101;
+    let activeTodoSub = "table";
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let activePasteTarget = "todo_new";
+    let tempNewTodoImgs = [];
+    let tempNewRecImgs = [];
+    let autoBackupTimer = null;
 
     function loadAll() {
-      try { const d = localStorage.getItem(KEY_DATA); if (d) data = JSON.parse(d); } catch {}
-      try { const c = localStorage.getItem(KEY_CFG); if (c) cfg = { ...DEFAULT_CFG, ...JSON.parse(c) }; } catch {}
+      try {
+        const d = localStorage.getItem(KEY_DATA);
+        const c = localStorage.getItem(KEY_CFG);
+        if (d) data = JSON.parse(d);
+        if (c) cfg = { ...DEFAULT_CFG, ...JSON.parse(c) };
+      } catch (e) {}
     }
+
     function saveAll() {
       localStorage.setItem(KEY_DATA, JSON.stringify(data));
-      updateKPI();
-      renderCopyTemplateOptions();
-      renderLinkSelector();
+      localStorage.setItem(KEY_CFG, JSON.stringify(cfg));
+      updateKpis();
     }
+
     function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg; t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 2200);
-    }
-    function autoVersion() {
-      const d = todayStr().replaceAll("-", "");
-      const p = `v.${d}_`;
-      return `${p}${data.recipes.filter(r => (r.version||"").startsWith(p)).length + 1}`;
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
-    function updateKPI() {
-      const td = todayStr();
+    function switchPage(page) {
+      ["todos", "recipe-check", "recipe-reg", "master", "settings"].forEach(p => {
+        document.getElementById("page-" + p).classList.toggle("hidden", p !== page);
+        document.getElementById("nav-" + p).classList.toggle("active", p === page);
+      });
+      if (page === "todos") renderTodos();
+      if (page === "recipe-check") renderRecipeCheck();
+      if (page === "recipe-reg") renderRegPage();
+      if (page === "master") renderMaster();
+      if (page === "settings") renderSettings();
+    }
+
+    function updateKpis() {
       document.getElementById("kpiUrgent").textContent = data.todos.filter(t => t.status !== "완료" && t.priority === "긴급").length;
-      document.getElementById("kpiFollowup").textContent = data.todos.filter(t => t.status !== "완료" && t.followupDate && t.followupDate <= td).length;
       document.getElementById("kpiOpen").textContent = data.todos.filter(t => t.status !== "완료").length;
-      document.getElementById("kpiUnassigned").textContent = data.todos.filter(t => t.status !== "완료" && t.unassigned).length;
-      document.getElementById("kpiHandler").textContent = data.recipes.filter(r => r.type === "HANDLER").length;
-      document.getElementById("kpiVision").textContent = data.recipes.filter(r => r.type === "VISION").length;
+      document.getElementById("kpiRecipes").textContent = data.recipes.length;
     }
 
-    function switchPage(p) {
-      ["todos", "recipe-check", "register", "diff", "master", "settings"].forEach(k => {
-        document.getElementById(`page-${k}`).classList.toggle("hidden", k !== p);
-        document.getElementById(`nav-${k}`).className = k === p
-          ? "nav-active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition"
-          : "nav-inactive flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition";
-      });
-      if (p === "todos") renderTodos();
-      if (p === "recipe-check") renderRecipeCheck();
-      if (p === "diff") renderEqMatrix();
-      if (p === "master") renderMasterList();
-      if (p === "settings") testVlookupPreview();
-    }
-
-    function applyQuickFilter(f) {
+    function filterTodosFromKpi(kind) {
       switchPage("todos");
-      document.getElementById("todoFilter").value = f;
-      renderTodos();
-    }
-
-    // ============ 할 일 ============
-    function switchTodoSub(s) {
-      ["table", "hierarchy", "calendar"].forEach(k => {
-        document.getElementById(`todoSub-${k}`).classList.toggle("hidden", k !== s);
-        document.getElementById(`sub-${k}`).className = k === s
-          ? "sub-active px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-          : "sub-inactive px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer";
-      });
-      renderTodos();
-    }
-
-    function getFilteredTodos() {
-      const q = document.getElementById("todoSearch").value.trim().toLowerCase();
-      const f = document.getElementById("todoFilter").value;
-      const hideDone = document.getElementById("todoHideDone").checked;
-      const td = todayStr();
-      return data.todos.filter(t => {
-        if (hideDone && t.status === "완료" && f !== "DONE") return false;
-        if (f === "OPEN" && t.status === "완료") return false;
-        if (f === "URGENT" && (t.status === "완료" || t.priority !== "긴급")) return false;
-        if (f === "FOLLOWUP" && (t.status === "완료" || !t.followupDate || t.followupDate > td)) return false;
-        if (f === "UNASSIGNED" && (t.status === "완료" || !t.unassigned)) return false;
-        if (f === "DONE" && t.status !== "완료") return false;
-        if (!q) return true;
-        return [t.title, t.nextAction, t.lotId, t.recipeId, t.assignee, t.equipment, t.product, t.detail].join(" ").toLowerCase().includes(q);
-      });
-    }
-
-    function renderTodos() {
-      const list = getFilteredTodos();
-      const groupByDate = document.getElementById("todoGroupByDate").checked;
-      document.getElementById("todoCountBadge").textContent = `${list.length}건`;
-      const tbl = document.getElementById("todoTableContainer");
-      if (!list.length) {
-        tbl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">표시할 할 일이 없습니다.</div>`;
-      } else if (groupByDate) {
-        const groups = {};
-        list.forEach(t => { const k = t.createdAt || "미지정"; (groups[k] = groups[k] || []).push(t); });
-        tbl.innerHTML = Object.keys(groups).sort().reverse().map(d => `
-          <div class="bg-slate-100 px-4 py-1.5 text-[11px] font-bold text-slate-600">📅 등록일: ${d} (${groups[d].length})</div>
-          ${groups[d].map(renderTodoRow).join("")}
-        `).join("");
-      } else {
-        tbl.innerHTML = list.map(renderTodoRow).join("");
+      if (kind === "urgent") document.getElementById("todoSearch").value = "긴급";
+      if (kind === "open") {
+        document.getElementById("todoSearch").value = "";
+        document.getElementById("hideDoneToggle").checked = true;
       }
-      renderHierarchy();
-      renderCalendar();
-    }
-
-    function renderTodoRow(t) {
-      const sel = t.id === selectedTodoId ? "bg-blue-50 border-l-4 border-l-blue-600" : "hover:bg-slate-50";
-      const doneCls = t.status === "완료" ? "line-through text-slate-400" : "text-slate-900";
-      const pBadge = t.priority === "긴급" ? "bg-rose-100 text-rose-700" : t.priority === "낮음" ? "bg-slate-100 text-slate-500" : "bg-blue-50 text-blue-700";
-      return `
-        <div onclick="selectTodo(${t.id})" class="px-4 py-3 cursor-pointer flex items-center justify-between gap-3 ${sel}">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${pBadge}">${t.priority}</span>
-              ${t.workType?.includes("프로젝트") ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">큰 할 일</span>` : ""}
-              <span class="font-semibold text-sm truncate ${doneCls}">${t.title}</span>
-            </div>
-            <div class="text-[11px] text-slate-500 mt-0.5 truncate">
-              ${t.nextAction ? `👉 ${t.nextAction} · ` : ""}${t.equipment || ""} ${t.product ? `· ${t.product}` : ""}
-            </div>
-          </div>
-          <div class="text-right shrink-0 text-[11px]">
-            <div class="font-semibold ${t.status === "완료" ? "text-emerald-600" : "text-slate-600"}">${t.status}</div>
-            <div class="text-slate-400">${t.unassigned ? "미배정" : (t.dueDate || "-")}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function selectTodo(id) {
-      selectedTodoId = id;
-      const t = data.todos.find(x => x.id === id);
-      if (!t) return;
       renderTodos();
-      document.getElementById("todoDetailBody").innerHTML = `
-        <div class="space-y-2.5 text-left">
-          <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-2"><label class="text-[11px] font-bold text-slate-500">제목</label><input id="dTitle" value="${t.title}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold" /></div>
-            <div><label class="text-[11px] font-bold text-slate-500">상태</label><select id="dStatus" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"><option ${t.status==="미완료"?"selected":""}>미완료</option><option ${t.status==="진행중"?"selected":""}>진행중</option><option ${t.status==="완료"?"selected":""}>완료</option></select></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[11px] font-bold text-slate-500">Product</label><input id="dProd" value="${t.product||""}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" /></div>
-            <div><label class="text-[11px] font-bold text-slate-500">설비</label><input id="dEq" value="${t.equipment||""}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" /></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[11px] font-bold text-slate-500">목표 기한</label><input id="dDue" type="date" value="${t.dueDate||""}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" /></div>
-            <div><label class="text-[11px] font-bold text-slate-500">다음 확인일</label><input id="dFollow" type="date" value="${t.followupDate||""}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" /></div>
-          </div>
-          <div><label class="text-[11px] font-bold text-slate-500">👉 다음 행동</label><input id="dNext" value="${t.nextAction||""}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" /></div>
-          <div><label class="text-[11px] font-bold text-slate-500">세부 내용</label><textarea id="dDetail" rows="4" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">${t.detail||""}</textarea></div>
-          <div class="flex justify-between pt-2">
-            <button onclick="deleteTodo(${t.id})" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">🗑️ 삭제</button>
-            <button onclick="saveTodoDetail(${t.id})" class="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold cursor-pointer">💾 저장 (Ctrl+Enter)</button>
-          </div>
-        </div>
-      `;
     }
 
-    function saveTodoDetail(id) {
-      const t = data.todos.find(x => x.id === id);
-      if (!t) return;
-      t.title = document.getElementById("dTitle").value.trim() || t.title;
-      t.status = document.getElementById("dStatus").value;
-      t.product = document.getElementById("dProd").value.trim();
-      t.equipment = document.getElementById("dEq").value.trim();
-      t.dueDate = document.getElementById("dDue").value;
-      t.followupDate = document.getElementById("dFollow").value;
-      t.nextAction = document.getElementById("dNext").value.trim();
-      t.detail = document.getElementById("dDetail").value;
-      saveAll(); renderTodos(); showToast("✅ 할 일 저장 완료!");
+    /* ---------------- AUTO BACKUP ---------------- */
+    function getSnapshots() {
+      try { return JSON.parse(localStorage.getItem(KEY_BACKUPS) || "[]"); } catch { return []; }
     }
-    function deleteTodo(id) {
-      data.todos = data.todos.filter(x => x.id !== id);
-      selectedTodoId = null;
-      saveAll(); renderTodos();
-      document.getElementById("todoDetailBody").innerHTML = `<div class="py-8 text-center text-slate-400 text-sm">삭제되었습니다.</div>`;
+    function createAutoBackupSnapshot(reason = "주기적 자동 백업") {
+      const list = getSnapshots();
+      list.unshift({ id: Date.now(), at: nowTimeStr(), reason, data, cfg });
+      const trimmed = list.slice(0, 10);
+      localStorage.setItem(KEY_BACKUPS, JSON.stringify(trimmed));
+      const badge = document.getElementById("autoBackupBadge");
+      if (badge) badge.textContent = `⏱ 최근 백업 ${new Date().toTimeString().slice(0, 5)}`;
+      if (!document.getElementById("page-settings").classList.contains("hidden")) renderBackupSnapshots();
     }
-
-    function renderHierarchy() {
-      const parents = data.todos.filter(t => t.workType?.includes("프로젝트") || data.todos.some(c => c.parentId === t.id));
-      const box = document.getElementById("todoSub-hierarchy");
-      if (!parents.length) {
-        box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">등록된 큰 할 일(프로젝트)이 없습니다.</div>`;
+    function startAutoBackupTimer() {
+      if (autoBackupTimer) clearInterval(autoBackupTimer);
+      if (!cfg.autoBackupEnabled) {
+        document.getElementById("autoBackupBadge").textContent = "⏱ 자동백업 꺼짐";
         return;
       }
-      box.innerHTML = parents.map(p => {
-        const kids = data.todos.filter(c => c.parentId === p.id);
-        const doneCnt = kids.filter(c => c.status === "완료").length;
-        const pct = kids.length ? Math.round((doneCnt / kids.length) * 100) : (p.status === "완료" ? 100 : 0);
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="font-bold text-slate-900">🎯 ${p.title} <span class="text-xs font-normal text-slate-500">(${doneCnt}/${kids.length} 완료 · ${pct}%)</span></div>
-              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${p.status}</span>
-            </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600" style="width:${pct}%"></div></div>
-            <div class="space-y-1 pl-3 border-l-2 border-indigo-200">
-              ${kids.map(k => `<div onclick="switchTodoSub('table'); selectTodo(${k.id})" class="flex justify-between items-center text-xs p-2 rounded-lg hover:bg-slate-50 cursor-pointer ${k.status==='완료'?'bg-emerald-50/70 line-through text-slate-400':''}"><span>${k.title}</span><span class="text-slate-500">${k.dueDate||"-"}</span></div>`).join("") || `<div class="text-xs text-slate-400 py-1">하위 상세 할 일 없음</div>`}
-            </div>
+      const ms = Math.max(1, Number(cfg.autoBackupMinutes || 10)) * 60 * 1000;
+      autoBackupTimer = setInterval(() => createAutoBackupSnapshot("주기적 자동 백업"), ms);
+      document.getElementById("autoBackupBadge").textContent = `⏱ 자동백업 ${cfg.autoBackupMinutes}분 주기`;
+    }
+    function renderBackupSnapshots() {
+      const box = document.getElementById("backupSnapshotList");
+      const list = getSnapshots();
+      if (!list.length) {
+        box.innerHTML = `<div class="text-xs text-slate-500">아직 저장된 자동 백업 스냅샷이 없습니다.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(s => `
+        <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs">
+          <div><b>${s.at}</b> <span class="text-slate-500">(${s.reason})</span></div>
+          <div class="flex gap-1.5">
+            <button onclick="restoreSnapshot(${s.id})" class="btn btn-secondary py-1 px-2">복원</button>
           </div>
-        `;
-      }).join("");
+        </div>
+      `).join("");
+    }
+    function restoreSnapshot(id) {
+      const snap = getSnapshots().find(s => s.id === id);
+      if (!snap || !confirm("이 시점으로 데이터를 복원하시겠습니까?")) return;
+      data = snap.data;
+      cfg = { ...DEFAULT_CFG, ...(snap.cfg || {}) };
+      saveAll();
+      renderTodos();
+      showToast("스냅샷에서 복원되었습니다.");
     }
 
-    function shiftMonth(delta) {
+    /* ---------------- TODOS ---------------- */
+    function switchTodoSub(sub) {
+      activeTodoSub = sub;
+      ["table", "hierarchy", "calendar"].forEach(k => {
+        const panel = document.getElementById("todoSub-" + k);
+        const btn = document.getElementById("sub-todo-" + k);
+        if (panel) panel.classList.toggle("hidden", k !== sub);
+        if (btn) {
+          btn.classList.toggle("btn-primary", k === sub);
+          btn.classList.toggle("btn-secondary", k !== sub);
+        }
+      });
+      renderTodos();
+    }
+
+    function shiftCalMonth(delta) {
       calMonth += delta;
       if (calMonth < 0) { calMonth = 11; calYear--; }
       if (calMonth > 11) { calMonth = 0; calYear++; }
       renderCalendar();
     }
+
+    function renderHierarchyBoard(list) {
+      const box = document.getElementById("todoSub-hierarchy");
+      if (!box) return;
+      const projects = list.filter(t => t.workType === "PROJECT");
+      const standalone = list.filter(t => t.workType !== "PROJECT" && !t.parentId);
+
+      const projHtml = projects.map(p => {
+        const children = data.todos.filter(c => String(c.parentId) === String(p.id));
+        const doneCnt = children.filter(c => c.status === "완료").length;
+        const pct = children.length ? Math.round((doneCnt / children.length) * 100) : (p.status === "완료" ? 100 : 0);
+        const isSel = p.id === selectedTodoId;
+        const childRows = children.length
+          ? children.map(c => {
+              const cSel = c.id === selectedTodoId;
+              const isDone = c.status === "완료";
+              return `
+                <div onclick="selectedTodoId=${c.id}; renderTodos();" class="ml-5 flex items-center justify-between gap-2 px-3 py-2 rounded-lg border cursor-pointer text-xs ${isDone ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200'} ${cSel ? 'ring-2 ring-blue-500' : ''}">
+                  <div class="min-w-0 truncate">
+                    <span class="font-semibold ${isDone ? 'line-through text-slate-400' : 'text-slate-800'}">▸ ${c.title}</span>
+                    <span class="text-[11px] text-slate-400 ml-1">${c.dueUnknown ? '미정' : (c.due || '-')}</span>
+                  </div>
+                  <span class="badge shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-700' : c.status === '진행중' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}">${c.status}</span>
+                </div>`;
+            }).join("")
+          : `<div class="ml-5 text-[11px] text-slate-400">하위 상세 할 일이 없습니다.</div>`;
+
+        return `
+          <div class="card p-3.5 space-y-2 ${p.status === '완료' ? 'bg-emerald-50/50 border-emerald-200' : ''} ${isSel ? 'ring-2 ring-blue-500' : ''}">
+            <div onclick="selectedTodoId=${p.id}; renderTodos();" class="flex flex-wrap items-center justify-between gap-2 cursor-pointer">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="badge bg-indigo-100 text-indigo-800 shrink-0">🎯 프로젝트</span>
+                <b class="text-sm text-slate-900 truncate ${p.status === '완료' ? 'line-through text-slate-400' : ''}">${p.title}</b>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-slate-600">${doneCnt}/${children.length} (${pct}%)</span>
+                <button onclick="event.stopPropagation(); openNewTodoModalWithParent(${p.id})" class="btn btn-secondary py-1 px-2 text-[11px]">➕ 하위 추가</button>
+              </div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-600 transition-all" style="width:${pct}%"></div>
+            </div>
+            <div class="space-y-1.5 pt-1">${childRows}</div>
+          </div>`;
+      }).join("");
+
+      const standHtml = standalone.length ? `
+        <div class="card p-3.5 space-y-2">
+          <div class="text-xs font-extrabold text-slate-700">⚡ 일반 / 단독 실행 할 일 (${standalone.length}건)</div>
+          <div class="space-y-1.5">
+            ${standalone.map(t => `
+              <div onclick="selectedTodoId=${t.id}; renderTodos();" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border cursor-pointer text-xs ${t.status === '완료' ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'} ${t.id === selectedTodoId ? 'ring-2 ring-blue-500' : ''}">
+                <span class="font-semibold truncate ${t.status === '완료' ? 'line-through text-slate-400' : 'text-slate-800'}">${t.title}</span>
+                <span class="badge shrink-0 ${t.status === '완료' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${t.status}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>` : "";
+
+      box.innerHTML = projHtml + standHtml || `<div class="card p-8 text-center text-xs text-slate-400">표시할 할 일이 없습니다.</div>`;
+    }
+
     function renderCalendar() {
-      document.getElementById("calMonthLabel").textContent = `${calYear}년 ${calMonth + 1}월`;
-      const first = new Date(calYear, calMonth, 1).getDay();
-      const days = new Date(calYear, calMonth + 1, 0).getDate();
-      let html = Array(first).fill(`<div class="h-20 bg-slate-50/50 rounded-lg"></div>`).join("");
-      for (let d = 1; d <= days; d++) {
-        const ds = `${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-        const items = data.todos.filter(t => !t.unassigned && t.dueDate === ds);
-        html += `<div class="min-h-[82px] border border-slate-100 rounded-lg p-1.5 bg-white ${ds===todayStr()?'ring-2 ring-blue-500':''}">
-          <div class="text-[11px] font-bold text-slate-600 mb-1">${d}</div>
-          <div class="space-y-0.5">${items.map(i => `<div onclick="switchTodoSub('table'); selectTodo(${i.id})" class="text-[10px] truncate px-1 py-0.5 rounded cursor-pointer ${i.status==='완료'?'bg-emerald-100 text-emerald-700 line-through':'bg-blue-50 text-blue-800'}">${i.title}</div>`).join("")}</div>
-        </div>`;
+      const lbl = document.getElementById("calMonthLabel");
+      const hdr = document.getElementById("calendarHeaderGrid");
+      const grid = document.getElementById("calendarGrid");
+      const shelf = document.getElementById("unassignedShelf");
+      if (!lbl || !hdr || !grid || !shelf) return;
+
+      lbl.textContent = `${calYear}년 ${calMonth + 1}월`;
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      // Check if Sunday(0) or Saturday(6) have any events this month
+      let sunHas = false, satHas = false;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const wd = new Date(calYear, calMonth, d).getDay();
+        const has = data.todos.some(t => !t.dueUnknown && (t.due === ds || t.followUp === ds));
+        if (wd === 0 && has) sunHas = true;
+        if (wd === 6 && has) satHas = true;
       }
-      document.getElementById("calendarGrid").innerHTML = html;
-      const un = data.todos.filter(t => t.unassigned && t.status !== "완료");
-      document.getElementById("unassignedShelf").innerHTML = un.map(u => `<span onclick="switchTodoSub('table'); selectTodo(${u.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold cursor-pointer">${u.title}</span>`).join("") || `<span class="text-xs text-slate-400">미배정 할 일 없음</span>`;
+      const colsTpl = `${sunHas ? "minmax(0,1fr)" : "34px"} repeat(5, minmax(0,1fr)) ${satHas ? "minmax(0,1fr)" : "34px"}`;
+      hdr.style.gridTemplateColumns = colsTpl;
+      grid.style.gridTemplateColumns = colsTpl;
+
+      const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
+      hdr.innerHTML = dayNames.map((dn, i) =>
+        `<div class="py-1.5 rounded bg-slate-100 border border-slate-200 ${i === 0 ? 'text-rose-600' : i === 6 ? 'text-blue-600' : 'text-slate-700'}">${dn}</div>`
+      ).join("");
+
+      const today = todayStr();
+      let cells = "";
+      for (let i = 0; i < firstDay; i++) {
+        cells += `<div class="bg-slate-50/70 border border-slate-200 rounded-lg min-h-[82px]"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const isToday = ds === today;
+        const dueItems = data.todos.filter(t => !t.dueUnknown && t.due === ds);
+        const fuItems = data.todos.filter(t => t.followUp === ds && t.due !== ds);
+        const chips = [
+          ...dueItems.map(x => `<div onclick="selectedTodoId=${x.id}; renderTodoDetail();" title="${x.title}" class="mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold truncate cursor-pointer ${x.status === '완료' ? 'bg-emerald-100 text-emerald-700 line-through' : 'bg-blue-100 text-blue-800 hover:bg-blue-200'}">🎯 ${x.title}</div>`),
+          ...fuItems.map(x => `<div onclick="selectedTodoId=${x.id}; renderTodoDetail();" title="${x.title}" class="mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold truncate cursor-pointer bg-amber-100 text-amber-800 hover:bg-amber-200">🔔 ${x.title}</div>`)
+        ].join("");
+        cells += `
+          <div class="bg-white border ${isToday ? 'border-blue-500 ring-1 ring-blue-400' : 'border-slate-200'} rounded-lg min-h-[82px] p-1 min-w-0 overflow-hidden">
+            <div class="text-[10px] font-bold ${isToday ? 'inline-block bg-blue-600 text-white px-1.5 rounded-full' : 'text-slate-600'}">${d}</div>
+            ${chips}
+          </div>`;
+      }
+      grid.innerHTML = cells;
+
+      const unas = data.todos.filter(t => t.dueUnknown);
+      shelf.innerHTML = unas.length
+        ? unas.map(u => `
+            <div onclick="selectedTodoId=${u.id}; renderTodoDetail();" class="flex items-center justify-between px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs cursor-pointer hover:bg-blue-50">
+              <span class="truncate font-semibold">📥 ${u.title}</span>
+              <span class="text-[10px] text-blue-600 font-bold shrink-0">기한 지정</span>
+            </div>`).join("")
+        : `<div class="text-xs text-slate-400">미배정 할 일이 없습니다.</div>`;
+    }
+
+    function openNewTodoModalWithParent(parentId) {
+      openNewTodoModal();
+      document.getElementById("ntWorkType").value = "TASK";
+      document.getElementById("ntParent").value = String(parentId);
+      syncParentLock("new");
+    }
+
+    function renderTodos() {
+      const q = (document.getElementById("todoSearch").value || "").toLowerCase();
+      const hideDone = document.getElementById("hideDoneToggle").checked;
+      const list = data.todos.filter(t => {
+        if (hideDone && t.status === "완료") return false;
+        if (!q) return true;
+        return [t.title, t.priority, t.product, t.step, t.eqp, t.lotId, t.req, t.assignee].join(" ").toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById("todoTableBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">표시할 할 일이 없습니다.</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map(t => {
+          const isSel = t.id === selectedTodoId;
+          const pBadge = t.workType === "PROJECT"
+            ? `<span class="badge bg-indigo-100 text-indigo-800">🎯 프로젝트</span>`
+            : `<span class="badge bg-slate-100 text-slate-700">실행</span>`;
+          const prBadge = t.priority === "긴급"
+            ? `<span class="badge bg-rose-100 text-rose-700">긴급</span>`
+            : `<span class="badge bg-slate-100 text-slate-600">${t.priority}</span>`;
+          const stBadge = t.status === "완료"
+            ? `<span class="badge bg-emerald-100 text-emerald-700">완료</span>`
+            : t.status === "진행중"
+              ? `<span class="badge bg-blue-100 text-blue-700">진행중</span>`
+              : `<span class="badge bg-amber-100 text-amber-700">접수</span>`;
+          return `
+            <tr onclick="selectedTodoId=${t.id}; renderTodos(); renderTodoDetail();" class="cursor-pointer hover:bg-slate-50 ${isSel ? 'bg-blue-50' : ''}">
+              <td class="py-2.5 px-3">
+                <div class="font-bold text-slate-900 ${t.status === '완료' ? 'line-through text-slate-400' : ''}">${t.title}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${t.product || '-'} · ${t.step || '-'} · ${t.eqp || '-'}</div>
+              </td>
+              <td class="py-2.5 px-2">${pBadge}</td>
+              <td class="py-2.5 px-2">${prBadge}</td>
+              <td class="py-2.5 px-2 text-slate-600">${t.dueUnknown ? '미정' : (t.due || '-')}</td>
+              <td class="py-2.5 px-2">${stBadge}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+      renderHierarchyBoard(list);
+      renderCalendar();
+      renderTodoDetail();
+    }
+
+    function renderTodoDetail() {
+      const box = document.getElementById("todoDetailPanel");
+      const t = data.todos.find(x => x.id === selectedTodoId);
+      if (!t) {
+        box.innerHTML = `<div class="text-sm text-slate-400 text-center py-10">할 일을 선택하세요.</div>`;
+        return;
+      }
+      const projects = data.todos.filter(x => x.workType === "PROJECT" && x.id !== t.id);
+      const isProj = t.workType === "PROJECT";
+      box.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <span class="text-sm font-extrabold text-slate-900">📌 할 일 상세 (#${t.id})</span>
+            <button onclick="deleteTodo(${t.id})" class="btn btn-danger">삭제</button>
+          </div>
+
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 grid grid-cols-3 gap-2">
+            <div>
+              <label class="label-base text-indigo-800">업무 성격</label>
+              <select id="dtWorkType" class="input-base" onchange="syncParentLock('detail')">
+                <option value="TASK" ${!isProj ? 'selected' : ''}>일반/실행</option>
+                <option value="PROJECT" ${isProj ? 'selected' : ''}>🎯 프로젝트</option>
+              </select>
+            </div>
+            <div>
+              <label class="label-base text-indigo-800">상위 큰 할 일</label>
+              <select id="dtParent" class="input-base" ${isProj ? 'disabled' : ''}>
+                <option value="">(없음 - 단독)</option>
+                ${projects.map(p => `<option value="${p.id}" ${String(t.parentId)===String(p.id)?'selected':''}>${p.title}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="label-base text-indigo-800">우선순위</label>
+              <select id="dtPriority" class="input-base">
+                <option value="보통" ${t.priority==='보통'?'selected':''}>보통</option>
+                <option value="긴급" ${t.priority==='긴급'?'selected':''}>긴급</option>
+                <option value="낮음" ${t.priority==='낮음'?'selected':''}>낮음</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 제목, 담당자 -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2"><label class="label-base">제목</label><input id="dtTitle" class="input-base" value="${t.title || ''}" /></div>
+            <div><label class="label-base">담당자</label><input id="dtAssignee" class="input-base" value="${t.assignee || ''}" /></div>
+          </div>
+
+          <!-- Product, Step, Code -->
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="label-base">Product</label>
+              <div id="dtProductWrap" class="mc-wrap" onclick="focusMc('dtProduct')">
+                <div id="dtProductChips" class="mc-chips"></div>
+                <input id="dtProductInput" class="mc-input" type="text" autocomplete="off" placeholder="Product"
+                  onfocus="openMc('dtProduct')" oninput="onMcInput('dtProduct')" onkeydown="onMcKeydown(event,'dtProduct')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('dtProduct')">▾</button>
+                <div id="dtProductDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="dtProduct" type="hidden" value="${t.product || ''}" />
+            </div>
+            <div>
+              <label class="label-base">Step</label>
+              <div id="dtStepWrap" class="mc-wrap" onclick="focusMc('dtStep')">
+                <div id="dtStepChips" class="mc-chips"></div>
+                <input id="dtStepInput" class="mc-input" type="text" autocomplete="off" placeholder="Step"
+                  onfocus="openMc('dtStep')" oninput="onMcInput('dtStep')" onkeydown="onMcKeydown(event,'dtStep')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('dtStep')">▾</button>
+                <div id="dtStepDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="dtStep" type="hidden" value="${t.step || ''}" />
+            </div>
+            <div>
+              <label class="label-base">Code</label>
+              <div id="dtCodeWrap" class="mc-wrap" onclick="focusMc('dtCode')">
+                <div id="dtCodeChips" class="mc-chips"></div>
+                <input id="dtCodeInput" class="mc-input" type="text" autocomplete="off" placeholder="Code"
+                  onfocus="openMc('dtCode')" oninput="onMcInput('dtCode')" onkeydown="onMcKeydown(event,'dtCode')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('dtCode')">▾</button>
+                <div id="dtCodeDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="dtCode" type="hidden" value="${t.code || ''}" />
+            </div>
+          </div>
+
+          <!-- 설비, RCP ID, LOT ID -->
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="label-base">설비</label>
+              <div id="dtEqpWrap" class="mc-wrap" onclick="focusMc('dtEqp')">
+                <div id="dtEqpChips" class="mc-chips"></div>
+                <input id="dtEqpInput" class="mc-input" type="text" autocomplete="off" placeholder="설비"
+                  onfocus="openMc('dtEqp')" oninput="onMcInput('dtEqp')" onkeydown="onMcKeydown(event,'dtEqp')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('dtEqp')">▾</button>
+                <div id="dtEqpDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="dtEqp" type="hidden" value="${t.eqp || ''}" />
+            </div>
+            <div>
+              <label class="label-base">RCP ID</label>
+              <div id="dtRcpWrap" class="mc-wrap" onclick="focusMc('dtRcp')">
+                <div id="dtRcpChips" class="mc-chips"></div>
+                <input id="dtRcpInput" class="mc-input" type="text" autocomplete="off" placeholder="RCP ID"
+                  onfocus="openMc('dtRcp')" oninput="onMcInput('dtRcp')" onkeydown="onMcKeydown(event,'dtRcp')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('dtRcp')">▾</button>
+                <div id="dtRcpDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="dtRcp" type="hidden" value="${t.rcpId || ''}" />
+            </div>
+            <div>
+              <label class="label-base">LOT ID</label>
+              <div id="dtLotWrap" class="mc-wrap" onclick="focusMc('dtLot')">
+                <div id="dtLotChips" class="mc-chips"></div>
+                <input id="dtLotInput" class="mc-input" type="text" autocomplete="off" placeholder="LOT ID"
+                  onfocus="openMc('dtLot')" oninput="onMcInput('dtLot')" onkeydown="onMcKeydown(event,'dtLot')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('dtLot')">▾</button>
+                <div id="dtLotDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="dtLot" type="hidden" value="${t.lotId || ''}" />
+            </div>
+          </div>
+
+          <!-- 의뢰부서, 의뢰자 -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="label-base">의뢰부서</label>
+              <div id="dtDeptWrap" class="mc-wrap" onclick="focusMc('dtDept')">
+                <div id="dtDeptChips" class="mc-chips"></div>
+                <input id="dtDeptInput" class="mc-input" type="text" autocomplete="off" placeholder="의뢰부서"
+                  onfocus="openMc('dtDept')" oninput="onMcInput('dtDept')" onkeydown="onMcKeydown(event,'dtDept')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('dtDept')">▾</button>
+                <div id="dtDeptDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="dtDept" type="hidden" value="${t.dept || ''}" />
+            </div>
+            <div>
+              <label class="label-base">의뢰자</label>
+              <div id="dtReqWrap" class="mc-wrap" onclick="focusMc('dtReq')">
+                <div id="dtReqChips" class="mc-chips"></div>
+                <input id="dtReqInput" class="mc-input" type="text" autocomplete="off" placeholder="의뢰자"
+                  onfocus="openMc('dtReq')" oninput="onMcInput('dtReq')" onkeydown="onMcKeydown(event,'dtReq')" />
+                <button type="button" class="mc-toggle" tabindex="-1" onclick="event.stopPropagation(); toggleMc('dtReq')">▾</button>
+                <div id="dtReqDrop" class="mc-dropdown hidden"></div>
+              </div>
+              <input id="dtReq" type="hidden" value="${t.req || ''}" />
+            </div>
+          </div>
+
+          <!-- 다음 확인일, 다음 행동 -->
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="label-base">다음 확인일</label><input id="dtFollowUp" type="date" class="input-base" value="${t.followUp || ''}" /></div>
+            <div class="col-span-2"><label class="label-base">다음 행동</label><input id="dtNextAction" class="input-base" value="${t.nextAction || ''}" /></div>
+          </div>
+
+          <!-- 세부 내용 & 이미지 첨부 -->
+          <div id="dtPasteZone" tabindex="0" onclick="setPasteTarget('todo_detail')" onfocusin="setPasteTarget('todo_detail')"
+               class="border border-slate-200 rounded-xl p-2.5">
+            <label class="label-base">세부 내용 (커서 두고 Ctrl+V 이미지 첨부 가능)</label>
+            <textarea id="dtDetail" rows="3" class="input-base">${t.detail || ''}</textarea>
+            <div class="flex flex-wrap gap-2 mt-2">
+              ${(t.images || []).map((img, i) => `
+                <div class="relative">
+                  <img src="${img}" onclick="openLightbox('${img}')" class="h-14 rounded border border-slate-300 cursor-zoom-in" />
+                  <button onclick="removeTodoImg(${t.id}, ${i})" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full w-4 h-4 text-[10px]">×</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="saveTodoDetail(${t.id})" class="btn btn-primary">💾 수정 저장</button>
+          </div>
+
+          <!-- Comments -->
+          <div class="border-t border-slate-200 pt-3 space-y-2">
+            <div class="text-xs font-bold text-slate-700">💬 댓글 / 진행 메모</div>
+            <div class="space-y-1.5 max-h-40 overflow-y-auto">
+              ${(t.comments || []).map(c => `
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs">
+                  <div class="flex justify-between text-[10px] text-slate-500"><b>${c.actor}</b><span>${c.at}</span></div>
+                  <div class="mt-0.5">${c.text}</div>
+                  ${(c.images || []).map(img => `<img src="${img}" onclick="openLightbox('${img}')" class="h-12 mt-1 rounded border cursor-zoom-in" />`).join("")}
+                </div>
+              `).join("")}
+            </div>
+            <div id="dtCommentPasteZone" tabindex="0" onclick="setPasteTarget('todo_comment')" onfocusin="setPasteTarget('todo_comment')"
+                 class="border border-slate-200 rounded-lg p-2 flex gap-2 items-center">
+              <input id="dtCommentInput" type="text" class="input-base" placeholder="댓글 입력 (커서 두고 Ctrl+V 이미지 첨부)" />
+              <button onclick="addTodoComment(${t.id})" class="btn btn-primary whitespace-nowrap">등록</button>
+            </div>
+          </div>
+        </div>
+      `;
+      setMcValues("dtProduct", t.product || "");
+      setMcValues("dtStep", t.step || "");
+      setMcValues("dtCode", t.code || "");
+      setMcValues("dtEqp", t.eqp || "");
+      setMcValues("dtRcp", t.rcpId || "");
+      setMcValues("dtLot", t.lotId || "");
+      setMcValues("dtDept", t.dept || "");
+      setMcValues("dtReq", t.req || "");
+    }
+
+    function syncParentLock(mode) {
+      const wt = document.getElementById(mode === "new" ? "ntWorkType" : "dtWorkType").value;
+      const pEl = document.getElementById(mode === "new" ? "ntParent" : "dtParent");
+      if (wt === "PROJECT") {
+        pEl.value = "";
+        pEl.disabled = true;
+      } else {
+        pEl.disabled = false;
+      }
     }
 
     function openNewTodoModal() {
-      const sel = document.getElementById("mTodoParent");
-      sel.innerHTML = `<option value="">(없음 - 단독)</option>` + data.todos.filter(t => t.workType?.includes("프로젝트")).map(t => `<option value="${t.id}">${t.title}</option>`).join("");
-      document.getElementById("mTodoDue").value = todayStr();
+      const projects = data.todos.filter(t => t.workType === "PROJECT");
+      document.getElementById("ntParent").innerHTML = `<option value="">(없음 - 단독)</option>` + projects.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+      document.getElementById("ntDue").value = todayStr();
+      setMcValues("ntProduct", "");
+      setMcValues("ntStep", "");
+      setMcValues("ntCode", "");
+      setMcValues("ntEqp", "");
+      setMcValues("ntRcp", "");
+      setMcValues("ntLot", "");
+      setMcValues("ntDept", "");
+      setMcValues("ntReq", "");
+      tempNewTodoImgs = [];
+      document.getElementById("ntImagesPreview").innerHTML = "";
       document.getElementById("newTodoModal").classList.remove("hidden");
+      syncParentLock("new");
     }
     function closeNewTodoModal() { document.getElementById("newTodoModal").classList.add("hidden"); }
+
     function submitNewTodo() {
-      const title = document.getElementById("mTodoTitle").value.trim();
-      if (!title) return showToast("⚠️ 제목을 입력하세요.");
-      data.todos.unshift({
-        id: Date.now(), title,
-        workType: document.getElementById("mTodoWorkType").value,
-        parentId: document.getElementById("mTodoParent").value ? Number(document.getElementById("mTodoParent").value) : null,
-        nextAction: document.getElementById("mTodoNext").value.trim(),
-        lotId: document.getElementById("mTodoLotId").value.trim(),
-        recipeId: document.getElementById("mTodoRecipeId").value.trim(),
-        assignee: document.getElementById("mTodoAssignee").value.trim() || "유철형",
-        dueDate: document.getElementById("mTodoUnassigned").checked ? "" : document.getElementById("mTodoDue").value,
-        followupDate: document.getElementById("mTodoFollowup").value,
-        priority: document.getElementById("mTodoPrio").value,
-        status: "미완료",
-        equipment: document.getElementById("mTodoEq").value.trim(),
-        product: document.getElementById("mTodoProd").value.trim(),
-        unassigned: document.getElementById("mTodoUnassigned").checked,
-        detail: document.getElementById("mTodoDetail").value,
-        createdAt: todayStr()
-      });
-      saveAll(); closeNewTodoModal(); renderTodos();
-      document.getElementById("mTodoTitle").value = "";
-      showToast("✅ 새 할 일 등록 완료!");
+      ["ntProduct", "ntStep", "ntCode", "ntEqp", "ntRcp", "ntLot", "ntDept", "ntReq"].forEach(k => flushMcPending(k, true));
+      const title = document.getElementById("ntTitle").value.trim();
+      if (!title) return alert("제목을 입력하세요.");
+      const wt = document.getElementById("ntWorkType").value;
+      const item = {
+        id: Date.now(),
+        workType: wt,
+        parentId: wt === "PROJECT" ? "" : document.getElementById("ntParent").value,
+        priority: document.getElementById("ntPriority").value,
+        title,
+        assignee: document.getElementById("ntAssignee").value,
+        product: document.getElementById("ntProduct").value,
+        step: document.getElementById("ntStep").value,
+        code: document.getElementById("ntCode").value,
+        eqp: document.getElementById("ntEqp").value,
+        rcpId: document.getElementById("ntRcp").value,
+        lotId: document.getElementById("ntLot").value,
+        dept: document.getElementById("ntDept").value,
+        req: document.getElementById("ntReq").value,
+        due: document.getElementById("ntDue").value,
+        dueUnknown: document.getElementById("ntDueUnknown").checked,
+        status: document.getElementById("ntStatus").value,
+        followUp: document.getElementById("ntFollowUp").value,
+        nextAction: document.getElementById("ntNextAction").value,
+        detail: document.getElementById("ntDetail").value,
+        images: [...tempNewTodoImgs],
+        comments: []
+      };
+      data.todos.unshift(item);
+      selectedTodoId = item.id;
+      saveAll();
+      closeNewTodoModal();
+      renderTodos();
+      showToast("할 일이 등록되었습니다.");
     }
 
-    // ============ 레시피 확인 (가로 2단 + 연결 칩 클릭 이동) ============
-    function setCheckFilter(f) {
-      checkFilter = f;
-      ["ALL", "HANDLER", "VISION"].forEach(k => {
-        document.getElementById(`chk-${k}`).className = k === f
-          ? "px-2.5 py-1 rounded-lg bg-slate-900 text-white cursor-pointer"
-          : "px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 cursor-pointer";
-      });
-      renderRecipeCheck();
+    function saveTodoDetail(id) {
+      const t = data.todos.find(x => x.id === id);
+      if (!t) return;
+      ["dtProduct", "dtStep", "dtCode", "dtEqp", "dtRcp", "dtLot", "dtDept", "dtReq"].forEach(k => flushMcPending(k, true));
+      t.workType = document.getElementById("dtWorkType").value;
+      t.parentId = t.workType === "PROJECT" ? "" : document.getElementById("dtParent").value;
+      t.priority = document.getElementById("dtPriority").value;
+      t.title = document.getElementById("dtTitle").value;
+      t.assignee = document.getElementById("dtAssignee").value;
+      t.product = document.getElementById("dtProduct").value;
+      t.step = document.getElementById("dtStep").value;
+      t.code = document.getElementById("dtCode").value;
+      t.eqp = document.getElementById("dtEqp").value;
+      t.rcpId = document.getElementById("dtRcp").value;
+      t.lotId = document.getElementById("dtLot").value;
+      t.dept = document.getElementById("dtDept").value;
+      t.req = document.getElementById("dtReq").value;
+      t.due = document.getElementById("dtDue").value;
+      t.dueUnknown = document.getElementById("dtDueUnknown").checked;
+      t.status = document.getElementById("dtStatus").value;
+      t.followUp = document.getElementById("dtFollowUp").value;
+      t.nextAction = document.getElementById("dtNextAction").value;
+      t.detail = document.getElementById("dtDetail").value;
+      saveAll();
+      renderTodos();
+      showToast("수정되었습니다.");
     }
 
+    function deleteTodo(id) {
+      if (!confirm("이 할 일을 삭제할까요?")) return;
+      data.todos = data.todos.filter(x => x.id !== id);
+      selectedTodoId = data.todos[0]?.id || null;
+      saveAll();
+      renderTodos();
+    }
+
+    function removeTodoImg(id, idx) {
+      const t = data.todos.find(x => x.id === id);
+      if (!t) return;
+      t.images.splice(idx, 1);
+      saveAll();
+      renderTodoDetail();
+    }
+
+    function addTodoComment(id) {
+      const t = data.todos.find(x => x.id === id);
+      const inp = document.getElementById("dtCommentInput");
+      if (!t || !inp.value.trim()) return;
+      t.comments = t.comments || [];
+      t.comments.push({ at: nowTimeStr(), actor: "유철형", text: inp.value.trim(), images: [] });
+      inp.value = "";
+      saveAll();
+      renderTodoDetail();
+    }
+
+    /* ---------------- RECIPES ---------------- */
     function renderRecipeCheck() {
-      const q = document.getElementById("rcCheckSearch").value.trim().toLowerCase();
+      const q = (document.getElementById("rcSearch").value || "").toLowerCase();
+      const tf = document.getElementById("rcTypeFilter").value;
       const list = data.recipes.filter(r => {
-        if (checkFilter !== "ALL" && r.type !== checkFilter) return false;
+        if (tf !== "ALL" && r.type !== tf) return false;
         if (!q) return true;
-        return [r.name, r.step, r.equipments, r.products, r.desc].join(" ").toLowerCase().includes(q);
+        return [r.name, r.eqp, r.product, r.step, r.desc].join(" ").toLowerCase().includes(q);
       });
-      document.getElementById("recipeCheckList").innerHTML = list.map(r => `
-        <div onclick="selectRecipeCheck(${r.id})" class="p-3 rounded-xl border cursor-pointer transition ${r.id===selectedRecipeId ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 hover:bg-slate-50'}">
-          <div class="flex justify-between items-center">
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${r.type==='HANDLER'?'bg-blue-100 text-blue-700':'bg-purple-100 text-purple-700'}">${r.type}</span>
-            <span class="text-[11px] text-slate-400">${r.version}</span>
+      const box = document.getElementById("rcListContainer");
+      if (!list.length) {
+        box.innerHTML = `<div class="card p-6 text-center text-xs text-slate-400">레시피가 없습니다.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(r => `
+        <div onclick="selectedRecipeId=${r.id}; renderRecipeCheck();" class="card p-3 cursor-pointer hover:border-blue-400 ${r.id===selectedRecipeId ? 'border-2 border-blue-600 bg-blue-50/40' : ''}">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm text-slate-900">${r.name}</span>
+            <span class="badge bg-slate-100 text-slate-700">${r.type}</span>
           </div>
-          <div class="font-bold text-sm text-slate-900 mt-1">${r.name}</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">${r.step || "-"} · ${r.equipments || "-"}</div>
+          <div class="text-xs text-slate-500 mt-1">${r.version} · ${r.step || '-'} · ${r.product || '-'}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">설비: ${r.eqp || '-'}</div>
         </div>
-      `).join("") || `<div class="text-center text-xs text-slate-400 py-8">일치하는 레시피가 없습니다.</div>`;
+      `).join("");
+      renderRecipeDetail();
     }
 
-    function selectRecipeCheck(id) {
-      selectedRecipeId = id;
-      const r = data.recipes.find(x => x.id === id);
-      if (!r) return;
-      renderRecipeCheck();
-      document.getElementById("rcDetailBadge").textContent = `${r.type} · ${r.version}`;
-      const linked = (r.linkedIds || []).map(lid => data.recipes.find(x => x.id === lid)).filter(Boolean);
-      document.getElementById("recipeCheckDetail").innerHTML = `
-        <div class="text-left space-y-3">
-          <div class="flex items-start justify-between gap-2">
+    function renderRecipeDetail() {
+      const box = document.getElementById("rcDetailPanel");
+      const r = data.recipes.find(x => x.id === selectedRecipeId);
+      if (!r) {
+        box.innerHTML = `<div class="text-sm text-slate-400 text-center py-10">레시피를 선택하세요.</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
             <div>
-              <h3 class="text-lg font-extrabold text-slate-900">${r.name}</h3>
-              <p class="text-xs text-slate-500">셋업일: ${r.setupDate || "-"} · 버전: ${r.version}</p>
+              <h2 class="text-base font-extrabold text-slate-900">${r.name}</h2>
+              <div class="text-xs text-slate-500">${r.type} · ${r.version} · 셋업일: ${r.setupUnknown ? '날짜 미확인' : (r.setupDate || '-')}</div>
             </div>
-            <div class="flex gap-1.5">
-              <button onclick="openHistoryModal(${r.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold cursor-pointer">📜 이력 (${(r.history||[]).length})</button>
-              <button onclick="deleteRecipe(${r.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">삭제</button>
-            </div>
+            <button onclick="deleteRecipe(${r.id})" class="btn btn-danger">삭제</button>
           </div>
-          <div class="flex flex-wrap gap-1.5 text-xs">
-            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">Step: ${r.step || "-"}</span>
-            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-semibold">설비: ${r.equipments || "-"}</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold">Product: ${r.products || "-"}</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div><b>Product:</b> ${r.product || '-'}</div>
+            <div><b>Step:</b> ${r.step || '-'}</div>
+            <div><b>설비:</b> ${r.eqp || '-'}</div>
+            <div><b>연결:</b> ${r.linked || '-'}</div>
           </div>
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-            <div class="text-[11px] font-bold text-slate-500 mb-1.5">🔗 연결된 ${r.type==="HANDLER"?"Vision":"Handler"} 레시피 (클릭 시 우측 즉시 전환)</div>
-            <div class="flex flex-wrap gap-1.5">
-              ${linked.map(lk => `<button onclick="selectRecipeCheck(${lk.id})" class="chip-link px-2.5 py-1 rounded-lg text-xs font-bold ${lk.type==='VISION'?'bg-purple-100 text-purple-800':'bg-blue-100 text-blue-800'}">${lk.type==='VISION'?'📷':'🧩'} ${lk.name}</button>`).join("") || `<span class="text-xs text-slate-400">연결 없음</span>`}
-            </div>
-          </div>
-          ${r.desc ? `<div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-xl p-3">${r.desc}</div>` : ""}
-          <div>
-            <div class="text-xs font-bold text-slate-700 mb-1.5">⚙️ 파라미터 표</div>
-            <table class="w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
-              <thead class="bg-slate-100 text-slate-600"><tr><th class="text-left p-2">파라미터</th><th class="text-left p-2">설정값</th></tr></thead>
-              <tbody class="divide-y divide-slate-100">
-                ${(r.params||[]).map(p => `<tr><td class="p-2 font-semibold">${p.key}</td><td class="p-2 font-mono text-blue-700">${p.val}</td></tr>`).join("") || `<tr><td colspan="2" class="p-3 text-center text-slate-400">등록된 파라미터 없음</td></tr>`}
+          <div class="text-xs text-slate-700"><b>설명:</b> ${r.desc || '없음'}</div>
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600"><tr><th class="p-2">파라미터</th><th class="p-2">설정값</th><th class="p-2">비고</th></tr></thead>
+              <tbody class="divide-y divide-slate-200">
+                ${(r.params || []).map(p => `<tr><td class="p-2 font-semibold">${p.k}</td><td class="p-2">${p.v}</td><td class="p-2 text-slate-500">${p.n || ''}</td></tr>`).join("")}
               </tbody>
             </table>
           </div>
-          ${(r.images||[]).length ? `<div><div class="text-xs font-bold text-slate-700 mb-1.5">🖼️ 첨부 이미지</div><div class="flex flex-wrap gap-2">${r.images.map(img => `<img src="${img}" onclick="openImgModal('${img}')" class="w-24 h-24 object-cover rounded-lg border border-slate-200 zoomable-img" />`).join("")}</div></div>` : ""}
+          <div id="rcPasteZone" tabindex="0" onclick="setPasteTarget('rec_detail')" onfocusin="setPasteTarget('rec_detail')"
+               class="border-2 border-dashed border-slate-300 rounded-xl p-3 text-center cursor-pointer">
+            <div class="text-xs text-slate-600">🖼️ 여기를 클릭 후 <b>Ctrl + V</b>로 레시피 이미지 추가 첨부</div>
+            <div class="flex flex-wrap gap-2 mt-2 justify-center">
+              ${(r.images || []).map(img => `<img src="${img}" onclick="openLightbox('${img}')" class="h-16 rounded border cursor-zoom-in" />`).join("")}
+            </div>
+          </div>
+          <div class="border-t border-slate-200 pt-2">
+            <div class="text-xs font-bold text-slate-700 mb-1">💬 댓글 / 변경 메모</div>
+            <div id="rcCommentPasteZone" tabindex="0" onclick="setPasteTarget('rec_comment')" onfocusin="setPasteTarget('rec_comment')"
+                 class="flex gap-2 border border-slate-200 rounded-lg p-1.5">
+              <input id="rcCommentInput" class="input-base" placeholder="메모 입력..." />
+              <button onclick="addRecipeComment(${r.id})" class="btn btn-primary whitespace-nowrap">추가</button>
+            </div>
+            <div class="space-y-1 mt-2">
+              ${(r.comments || []).map(c => `<div class="text-xs bg-slate-50 rounded p-2 border border-slate-200"><b>${c.actor}</b> (${c.at}): ${c.text}</div>`).join("")}
+            </div>
+          </div>
         </div>
       `;
     }
 
-    function openHistoryModal(id) {
-      histRecipeId = id;
+    function addRecipeComment(id) {
       const r = data.recipes.find(x => x.id === id);
-      if (!r) return;
-      document.getElementById("histModalTitle").textContent = `📜 ${r.name} 수정 이력`;
-      document.getElementById("histList").innerHTML = (r.history || []).map(h => `
-        <div class="p-2.5 flex justify-between gap-2"><span class="font-semibold text-slate-800">${h.detail}</span><span class="text-slate-400 shrink-0">${h.actor} · ${h.at}</span></div>
-      `).join("") || `<div class="p-4 text-center text-slate-400">기록된 이력이 없습니다.</div>`;
-      document.getElementById("histModal").classList.remove("hidden");
-    }
-    function addHistoryEntry() {
-      const r = data.recipes.find(x => x.id === histRecipeId);
-      const detail = document.getElementById("histDetail").value.trim();
-      if (!r || !detail) return;
-      r.history = r.history || [];
-      r.history.unshift({ at: new Date().toISOString().slice(0,16).replace("T"," "), actor: document.getElementById("histActor").value.trim() || "유철형", detail });
-      document.getElementById("histDetail").value = "";
-      saveAll(); openHistoryModal(histRecipeId); showToast("✅ 이력 추가 완료");
+      const inp = document.getElementById("rcCommentInput");
+      if (!r || !inp.value.trim()) return;
+      r.comments = r.comments || [];
+      r.comments.push({ at: nowTimeStr(), actor: "유철형", text: inp.value.trim() });
+      inp.value = "";
+      saveAll();
+      renderRecipeDetail();
     }
 
     function deleteRecipe(id) {
-      data.recipes = data.recipes.filter(r => r.id !== id);
-      selectedRecipeId = null;
-      saveAll(); renderRecipeCheck();
-      document.getElementById("recipeCheckDetail").innerHTML = `<div class="py-12 text-center text-slate-400 text-sm">삭제되었습니다.</div>`;
-      showToast("🗑️ 레시피가 삭제되었습니다.");
+      if (!confirm("레시피를 삭제할까요?")) return;
+      data.recipes = data.recipes.filter(x => x.id !== id);
+      selectedRecipeId = data.recipes[0]?.id || null;
+      saveAll();
+      renderRecipeCheck();
     }
 
-    // ============ 등록 & 엑셀 3종 ============
-    function addParamRow(k="", v="") {
-      const row = document.createElement("div");
-      row.className = "flex gap-2 param-row";
-      row.innerHTML = `<input class="p-k flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" placeholder="파라미터명" value="${k}" /><input class="p-v flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" placeholder="값" value="${v}" /><button type="button" onclick="this.parentElement.remove()" class="px-2 rounded-lg border border-rose-200 text-rose-600 text-xs cursor-pointer">×</button>`;
-      document.getElementById("paramRows").appendChild(row);
-    }
-    function renderCopyTemplateOptions() {
-      document.getElementById("copyTemplateSelect").innerHTML = `<option value="">-- 기존 레시피 선택 --</option>` + data.recipes.map(r => `<option value="${r.id}">[${r.type}] ${r.name}</option>`).join("");
-    }
-    function renderLinkSelector() {
-      const t = document.getElementById("fType").value === "HANDLER" ? "VISION" : "HANDLER";
-      document.getElementById("fLinkedId").innerHTML = `<option value="">(미연결)</option>` + data.recipes.filter(r => r.type === t).map(r => `<option value="${r.id}">${r.name}</option>`).join("");
-    }
-    function applyCopyTemplate(idStr) {
-      const r = data.recipes.find(x => String(x.id) === String(idStr));
-      if (!r) return;
-      document.getElementById("fType").value = r.type; renderLinkSelector();
-      document.getElementById("fName").value = `${r.name}${cfg.copySuffix || "_COPY"}`;
-      document.getElementById("fVersion").value = autoVersion();
-      document.getElementById("fStep").value = r.step || "";
-      document.getElementById("fEquipments").value = r.equipments || "";
-      document.getElementById("fProducts").value = r.products || "";
-      document.getElementById("fSetupDate").value = todayStr();
-      document.getElementById("fDesc").value = cfg.copyDesc ? (r.desc || "") : "";
-      document.getElementById("paramRows").innerHTML = "";
-      if (cfg.copyParams && r.params?.length) r.params.forEach(p => addParamRow(p.key, p.val)); else addParamRow();
-      draftImages = []; renderDraftThumbs();
-      showToast(`📂 '${r.name}' 템플릿 복사 완료`);
-    }
-
-    function extractMatchKey(name) {
-      if (!name) return "";
-      const delim = cfg.vlDelim || "_";
-      const idx = Math.max(1, parseInt(cfg.vlIndex || 1, 10));
-      if (cfg.vlMode === "token") return (name.split(delim)[idx-1] || "").trim();
-      if (cfg.vlMode === "prefix") return name.split(delim).slice(0, idx).join(delim).trim();
-      return name.trim();
-    }
-    function findVlookupMatch(name) {
-      const key = extractMatchKey(name).toLowerCase();
-      if (!key) return null;
-      return data.recipes.find(r => cfg.vlMode === "contains" ? (r.name||"").toLowerCase().includes(key) : extractMatchKey(r.name).toLowerCase() === key) || null;
-    }
-    function runVlookup() {
-      const match = findVlookupMatch(document.getElementById("fName").value.trim());
-      if (!match) return;
-      let filled = false;
-      [["vlFillStep","fStep",match.step],["vlFillEq","fEquipments",match.equipments],["vlFillProd","fProducts",match.products]].forEach(([flag,id,val]) => {
-        const el = document.getElementById(id);
-        if (cfg[flag] && val && (!cfg.vlOnlyEmpty || !el.value.trim())) {
-          el.value = val; el.classList.add("auto-filled"); setTimeout(() => el.classList.remove("auto-filled"), 1400); filled = true;
+    /* ---------------- REGISTER & VLOOKUP ---------------- */
+    function nextDateVersion() {
+      const stamp = todayStr().replaceAll("-", "");
+      const prefix = `v.${stamp}_`;
+      let max = 0;
+      data.recipes.forEach(r => {
+        if ((r.version || "").startsWith(prefix)) {
+          const n = parseInt(r.version.slice(prefix.length), 10);
+          if (!isNaN(n) && n > max) max = n;
         }
       });
-      if (filled) {
-        const b = document.getElementById("vlookupBadge");
-        b.textContent = `✨ VLOOKUP 매칭: ${match.name}`; b.classList.remove("hidden"); setTimeout(() => b.classList.add("hidden"), 2500);
-      }
+      return `${prefix}${max + 1}`;
     }
 
-    function saveRecipe() {
-      const name = document.getElementById("fName").value.trim();
-      if (!name) return showToast("⚠️ 레시피 명칭을 입력하세요.");
-      const linkedId = document.getElementById("fLinkedId").value;
-      const newRec = {
-        id: Date.now(), type: document.getElementById("fType").value, name,
-        version: document.getElementById("fVersion").value.trim() || autoVersion(),
-        step: document.getElementById("fStep").value.trim(),
-        equipments: document.getElementById("fEquipments").value.trim(),
-        products: document.getElementById("fProducts").value.trim(),
-        setupDate: document.getElementById("fSetupDate").value || todayStr(),
-        desc: document.getElementById("fDesc").value.trim(),
-        linkedIds: linkedId ? [Number(linkedId)] : [],
-        params: [...document.querySelectorAll(".param-row")].map(r => ({key:r.querySelector(".p-k").value.trim(), val:r.querySelector(".p-v").value.trim()})).filter(p => p.key||p.val),
-        images: [...draftImages],
-        history: [{ at: new Date().toISOString().slice(0,16).replace("T"," "), actor: "유철형", detail: "신규 등록" }]
+    function renderRegPage() {
+      document.getElementById("copyTemplateSelect").innerHTML =
+        `<option value="">-- 복사할 레시피 선택 --</option>` +
+        data.recipes.map(r => `<option value="${r.id}">${r.name} (${r.type})</option>`).join("");
+      if (!document.getElementById("regVer").value) document.getElementById("regVer").value = nextDateVersion();
+      if (!document.getElementById("regSetupDate").value) document.getElementById("regSetupDate").value = todayStr();
+      if (!document.getElementById("regParamRows").children.length) addRegParamRow("Threshold", "128", "");
+    }
+
+    function addRegParamRow(k = "", v = "", n = "") {
+      const row = document.createElement("div");
+      row.className = "grid grid-cols-12 gap-2";
+      row.innerHTML = `
+        <input class="input-base col-span-4 p-k" placeholder="파라미터" value="${k}" />
+        <input class="input-base col-span-4 p-v" placeholder="설정값" value="${v}" />
+        <input class="input-base col-span-3 p-n" placeholder="비고" value="${n}" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn btn-danger col-span-1">×</button>
+      `;
+      document.getElementById("regParamRows").appendChild(row);
+    }
+
+    function toggleSetupDateUnknown() {
+      document.getElementById("regSetupDate").disabled = document.getElementById("regSetupUnknown").checked;
+    }
+
+    function applyCopyTemplate(id) {
+      const r = data.recipes.find(x => String(x.id) === String(id));
+      if (!r) return;
+      document.getElementById("regName").value = r.name + (cfg.copySuffix || "_COPY");
+      document.getElementById("regVer").value = nextDateVersion();
+      document.getElementById("regType").value = r.type;
+      setMcValues("regProduct", r.product || "");
+      setMcValues("regStep", r.step || "");
+      setMcValues("regCode", r.code || "");
+      setMcValues("regEqp", r.eqp || "");
+      document.getElementById("regDesc").value = r.desc || "";
+      document.getElementById("regParamRows").innerHTML = "";
+      (r.params || []).forEach(p => addRegParamRow(p.k, p.v, p.n));
+      showToast("템플릿을 불러왔습니다.");
+    }
+
+    function extractVlookupKey(name) {
+      const delim = cfg.delim || "_";
+      const parts = String(name || "").split(delim).filter(Boolean);
+      const idx = Math.max(1, Number(cfg.tokenIdx || 2));
+      if (cfg.matchMode === "token") return parts[idx - 1] || "";
+      if (cfg.matchMode === "prefix") return parts.slice(0, idx).join(delim);
+      return name;
+    }
+
+    function runVlookupOnReg() {
+      const name = document.getElementById("regName").value.trim();
+      const key = extractVlookupKey(name);
+      if (!key) return;
+      const found = data.recipes.find(r => (r.name || "").includes(key));
+      if (!found) return;
+      const setIf = (mcKey, val) => {
+        if (!val) return;
+        const hid = document.getElementById(mcKey);
+        if (!cfg.onlyEmpty || !hid.value.trim()) setMcValues(mcKey, val);
       };
-      if (linkedId) {
-        const target = data.recipes.find(x => x.id === Number(linkedId));
-        if (target) { target.linkedIds = target.linkedIds || []; target.linkedIds.push(newRec.id); }
-      }
-      data.recipes.unshift(newRec);
-      saveAll(); resetRecForm(); showToast(`✅ '${name}' 저장 완료!`);
-    }
-    function resetRecForm() {
-      ["fName","fVersion","fStep","fEquipments","fProducts","fDesc"].forEach(id => document.getElementById(id).value = "");
-      document.getElementById("fSetupDate").value = todayStr();
-      document.getElementById("copyTemplateSelect").value = "";
-      document.getElementById("paramRows").innerHTML = ""; addParamRow("Threshold", "");
-      draftImages = []; renderDraftThumbs();
+      setIf("regProduct", found.product);
+      setIf("regStep", found.step);
+      setIf("regEqp", found.eqp);
+      showToast(`VLOOKUP 자동 채움 (${key})`);
     }
 
-    function openExcelModal() {
-      document.getElementById("excelOrderHint").innerHTML = `<strong>현재 열 순서:</strong> ${cfg.excelCols.map((c,i)=>`${i+1}열:${COL_LABELS[c]||c}`).join(" | ")}`;
-      document.getElementById("excelModal").classList.remove("hidden");
-    }
-    function processExcelBulk() {
-      const raw = document.getElementById("excelPasteArea").value.trim();
-      if (!raw) return;
-      const lines = raw.split(/\r?\n/).filter(Boolean);
-      let added = 0, skipped = 0, updated = 0;
-      for (let i = cfg.excelSkipHeader ? 1 : 0; i < lines.length; i++) {
-        const cols = lines[i].split("\t");
-        const obj = { type:"HANDLER", name:"", step:"", equipments:"", products:"", version:"", desc:"" };
-        cfg.excelCols.forEach((f, idx) => { if (f !== "none" && cols[idx] !== undefined) obj[f] = cols[idx].trim(); });
-        if (!obj.name) { skipped++; continue; }
-        const ex = data.recipes.findIndex(r => r.name.toLowerCase() === obj.name.toLowerCase());
-        if (ex !== -1) {
-          if (cfg.excelDupMode === "skip") { skipped++; continue; }
-          data.recipes[ex] = { ...data.recipes[ex], ...obj, version: obj.version || data.recipes[ex].version };
-          updated++;
-        } else {
-          data.recipes.unshift({ id: Date.now()+i, type: obj.type.toUpperCase()==="VISION"?"VISION":"HANDLER", name:obj.name, version:obj.version||autoVersion(), step:obj.step, equipments:obj.equipments, products:obj.products, setupDate:todayStr(), desc:obj.desc, linkedIds:[], params:[], images:[], history:[{at:todayStr(), actor:"유철형", detail:"엑셀 일괄 등록"}] });
-          added++;
-        }
-      }
-      saveAll(); document.getElementById("excelModal").classList.add("hidden"); document.getElementById("excelPasteArea").value = "";
-      showToast(`✅ 신규 ${added}건 / 갱신 ${updated}건 / 제외 ${skipped}건`);
+    function saveNewRecipe() {
+      ["regProduct", "regStep", "regCode", "regEqp"].forEach(k => flushMcPending(k, true));
+      const name = document.getElementById("regName").value.trim();
+      if (!name) return alert("레시피명을 입력하세요.");
+      const params = [...document.querySelectorAll("#regParamRows > div")].map(row => ({
+        k: row.querySelector(".p-k").value.trim(),
+        v: row.querySelector(".p-v").value.trim(),
+        n: row.querySelector(".p-n").value.trim()
+      })).filter(p => p.k);
+
+      const rec = {
+        id: Date.now(),
+        type: document.getElementById("regType").value,
+        name,
+        version: document.getElementById("regVer").value.trim() || nextDateVersion(),
+        product: document.getElementById("regProduct").value.trim(),
+        step: document.getElementById("regStep").value.trim(),
+        code: document.getElementById("regCode").value.trim(),
+        eqp: document.getElementById("regEqp").value.trim(),
+        actor: document.getElementById("regActor").value.trim() || "유철형",
+        req: document.getElementById("regReq").value.trim(),
+        setupDate: document.getElementById("regSetupDate").value,
+        setupUnknown: document.getElementById("regSetupUnknown").checked,
+        linked: document.getElementById("regLinked").value.trim(),
+        desc: document.getElementById("regDesc").value.trim(),
+        params,
+        images: [...tempNewRecImgs],
+        comments: [],
+        history: [{ at: nowTimeStr(), actor: "유철형", msg: "신규 등록" }]
+      };
+      data.recipes.unshift(rec);
+      selectedRecipeId = rec.id;
+      saveAll();
+      resetRegForm();
+      showToast("레시피가 저장되었습니다.");
     }
 
-    // ============ 횡전개 & 기준정보 ============
-    function renderEqMatrix() {
-      const eqs = data.master.Equipment || [];
-      document.getElementById("eqMatrixContainer").innerHTML = `
-        <table class="w-full text-xs border border-slate-200 rounded-xl overflow-hidden">
-          <thead class="bg-slate-100"><tr><th class="p-2.5 text-left">설비</th><th class="p-2.5 text-left">HANDLER</th><th class="p-2.5 text-left">VISION</th></tr></thead>
-          <tbody class="divide-y divide-slate-100">
-            ${eqs.map(eq => {
-              const hs = data.recipes.filter(r => r.type==="HANDLER" && (r.equipments||"").includes(eq)).map(r=>r.name).join(", ") || "-";
-              const vs = data.recipes.filter(r => r.type==="VISION" && (r.equipments||"").includes(eq)).map(r=>r.name).join(", ") || "-";
-              return `<tr><td class="p-2.5 font-bold">${eq}</td><td class="p-2.5 text-blue-700">${hs}</td><td class="p-2.5 text-purple-700">${vs}</td></tr>`;
-            }).join("")}
-          </tbody>
-        </table>`;
+    function resetRegForm() {
+      ["regName", "regProduct", "regStep", "regCode", "regEqp", "regReq", "regLinked", "regDesc"].forEach(id => document.getElementById(id).value = "");
+      ["regProduct", "regStep", "regCode", "regEqp"].forEach(k => setMcValues(k, ""));
+      document.getElementById("regVer").value = nextDateVersion();
+      document.getElementById("regImagesPreview").innerHTML = "";
+      tempNewRecImgs = [];
     }
-    function renderMasterList() {
-      const cat = document.getElementById("masterCat").value;
-      document.getElementById("masterListContainer").innerHTML = (data.master[cat] || []).map((item, i) => `
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-xs font-semibold text-slate-700">${item}<button onclick="data.master['${cat}'].splice(${i},1); saveAll(); renderMasterList();" class="text-rose-500 cursor-pointer">×</button></span>
+
+    /* ---------------- EXCEL ---------------- */
+    function openExcelModal() { document.getElementById("excelModal").classList.remove("hidden"); }
+    function closeExcelModal() { document.getElementById("excelModal").classList.add("hidden"); }
+    function importExcelRecipes() {
+      const txt = document.getElementById("excelPasteArea").value.trim();
+      if (!txt) return;
+      let added = 0;
+      txt.split(/\r?\n/).forEach(line => {
+        const cols = line.split("\t");
+        const name = (cols[1] || "").trim();
+        if (!name || data.recipes.some(r => r.name === name)) return;
+        data.recipes.unshift({
+          id: Date.now() + added,
+          type: (cols[0] || "HANDLER").toUpperCase(),
+          name,
+          step: cols[2] || "",
+          eqp: cols[3] || "",
+          product: cols[4] || "",
+          version: cols[5] || nextDateVersion(),
+          desc: cols[6] || "",
+          actor: "유철형",
+          setupDate: todayStr(),
+          params: [], images: [], comments: []
+        });
+        added++;
+      });
+      saveAll();
+      closeExcelModal();
+      showToast(`${added}건 일괄 등록 완료`);
+    }
+
+    /* ---------------- MASTER ---------------- */
+    function renderMaster() {
+      const box = document.getElementById("masterListContainer");
+      box.innerHTML = Object.entries(data.master).map(([cat, vals]) => `
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <div class="font-bold text-xs text-slate-700 mb-2 uppercase">${cat}</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${vals.map(v => `<span class="badge bg-white border border-slate-300 text-slate-700">${v}</span>`).join("")}
+          </div>
+        </div>
       `).join("");
     }
-    function addMasterItems() {
+    function addMasterItem() {
       const cat = document.getElementById("masterCat").value;
-      const items = document.getElementById("masterItemsInput").value.split(",").map(s=>s.trim()).filter(Boolean);
-      if (!items.length) return;
-      data.master[cat] = [...new Set([...(data.master[cat]||[]), ...items])];
-      document.getElementById("masterItemsInput").value = "";
-      saveAll(); renderMasterList(); showToast("✅ 기준정보 추가 완료");
+      const val = document.getElementById("masterVal").value.trim();
+      if (!val) return;
+      data.master[cat] = data.master[cat] || [];
+      if (!data.master[cat].includes(val)) data.master[cat].push(val);
+      document.getElementById("masterVal").value = "";
+      saveAll();
+      renderMaster();
     }
 
-    // ============ 설정 ============
-    function renderSettingsUI() {
-      document.getElementById("cfgVlMode").value = cfg.vlMode;
-      document.getElementById("cfgVlDelim").value = cfg.vlDelim;
-      document.getElementById("cfgVlIndex").value = cfg.vlIndex;
-      document.getElementById("cfgVlFillStep").checked = cfg.vlFillStep;
-      document.getElementById("cfgVlFillEq").checked = cfg.vlFillEq;
-      document.getElementById("cfgVlFillProd").checked = cfg.vlFillProd;
-      document.getElementById("cfgVlOnlyEmpty").checked = cfg.vlOnlyEmpty;
-      document.getElementById("cfgExcelSkipHeader").checked = cfg.excelSkipHeader;
-      document.getElementById("cfgExcelDupMode").value = cfg.excelDupMode;
+    /* ---------------- SETTINGS ---------------- */
+    function renderSettings() {
+      document.getElementById("cfgDelim").value = cfg.delim;
+      document.getElementById("cfgMatchMode").value = cfg.matchMode;
+      document.getElementById("cfgTokenIdx").value = cfg.tokenIdx;
       document.getElementById("cfgCopySuffix").value = cfg.copySuffix;
-      document.getElementById("cfgCopyDesc").checked = cfg.copyDesc;
-      document.getElementById("cfgCopyParams").checked = cfg.copyParams;
-      document.getElementById("excelColConfig").innerHTML = cfg.excelCols.map((v,i)=>`
-        <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">${i+1}열</label>
-        <select onchange="cfg.excelCols[${i}]=this.value; saveSettings();" class="w-full rounded-lg border border-slate-300 px-1.5 py-1 text-xs bg-white">
-          ${Object.entries(COL_LABELS).map(([k,l])=>`<option value="${k}" ${k===v?"selected":""}>${l}</option>`).join("")}
-        </select></div>`).join("");
-      testVlookupPreview();
+      document.getElementById("cfgOnlyEmpty").checked = cfg.onlyEmpty;
+      document.getElementById("cfgAutoBackupEnabled").checked = cfg.autoBackupEnabled;
+      document.getElementById("cfgAutoBackupMinutes").value = String(cfg.autoBackupMinutes);
+      renderBackupSnapshots();
     }
     function saveSettings() {
-      cfg.vlMode = document.getElementById("cfgVlMode").value;
-      cfg.vlDelim = document.getElementById("cfgVlDelim").value || "_";
-      cfg.vlIndex = Math.max(1, parseInt(document.getElementById("cfgVlIndex").value||1, 10));
-      cfg.vlFillStep = document.getElementById("cfgVlFillStep").checked;
-      cfg.vlFillEq = document.getElementById("cfgVlFillEq").checked;
-      cfg.vlFillProd = document.getElementById("cfgVlFillProd").checked;
-      cfg.vlOnlyEmpty = document.getElementById("cfgVlOnlyEmpty").checked;
-      cfg.excelSkipHeader = document.getElementById("cfgExcelSkipHeader").checked;
-      cfg.excelDupMode = document.getElementById("cfgExcelDupMode").value;
-      cfg.copySuffix = document.getElementById("cfgCopySuffix").value;
-      cfg.copyDesc = document.getElementById("cfgCopyDesc").checked;
-      cfg.copyParams = document.getElementById("cfgCopyParams").checked;
-      localStorage.setItem(KEY_CFG, JSON.stringify(cfg));
+      cfg.delim = document.getElementById("cfgDelim").value || "_";
+      cfg.matchMode = document.getElementById("cfgMatchMode").value;
+      cfg.tokenIdx = Number(document.getElementById("cfgTokenIdx").value || 2);
+      cfg.copySuffix = document.getElementById("cfgCopySuffix").value || "_COPY";
+      cfg.onlyEmpty = document.getElementById("cfgOnlyEmpty").checked;
+      cfg.autoBackupEnabled = document.getElementById("cfgAutoBackupEnabled").checked;
+      cfg.autoBackupMinutes = Number(document.getElementById("cfgAutoBackupMinutes").value || 10);
+      saveAll();
+      startAutoBackupTimer();
+      showToast("설정이 저장되었습니다.");
     }
     function testVlookupPreview() {
-      const sample = document.getElementById("cfgVlTest").value.trim();
-      const k = extractMatchKey(sample), m = findVlookupMatch(sample);
-      document.getElementById("cfgVlPreviewResult").innerHTML = `추출 키: <strong class="text-blue-700">${k||"(없음)"}</strong> → ${m ? `<strong class="text-emerald-700">${m.name}</strong>` : `<span class="text-slate-400">매칭 없음</span>`}`;
+      const sample = document.getElementById("vlookupTestInput").value.trim();
+      const key = extractVlookupKey(sample);
+      const found = data.recipes.find(r => (r.name || "").includes(key));
+      document.getElementById("vlookupTestResult").textContent =
+        found ? `추출 키: "${key}" → 매칭: ${found.name}` : `추출 키: "${key}" → 일치하는 레시피 없음`;
     }
 
-    // ============ 이미지 붙여넣기 & 단축키 & 백업 ============
+    /* ---------------- PASTE & LIGHTBOX ---------------- */
+    function setPasteTarget(target) {
+      activePasteTarget = target;
+      document.querySelectorAll(".paste-focus-active").forEach(el => el.classList.remove("paste-focus-active"));
+      const map = {
+        todo_new: "ntPasteZone",
+        todo_detail: "dtPasteZone",
+        todo_comment: "dtCommentPasteZone",
+        rec_new: "regPasteZone",
+        rec_detail: "rcPasteZone",
+        rec_comment: "rcCommentPasteZone"
+      };
+      const el = document.getElementById(map[target]);
+      if (el) el.classList.add("paste-focus-active");
+    }
+
     document.addEventListener("paste", e => {
-      if (!document.getElementById("recPasteArmed")?.checked) return;
-      if (document.getElementById("page-register").classList.contains("hidden")) return;
-      for (const item of (e.clipboardData?.items || [])) {
-        if (item.type.startsWith("image/")) {
-          const r = new FileReader();
-          r.onload = ev => { draftImages.push(ev.target.result); renderDraftThumbs(); showToast("📸 이미지 첨부됨"); };
-          r.readAsDataURL(item.getAsFile());
+      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+      if (!item) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const b64 = ev.target.result;
+        if (activePasteTarget === "todo_new") {
+          tempNewTodoImgs.push(b64);
+          document.getElementById("ntImagesPreview").innerHTML += `<img src="${b64}" class="h-14 rounded border" />`;
+        } else if (activePasteTarget === "todo_detail") {
+          const t = data.todos.find(x => x.id === selectedTodoId);
+          if (t) { t.images = t.images || []; t.images.push(b64); saveAll(); renderTodoDetail(); }
+        } else if (activePasteTarget === "rec_new") {
+          tempNewRecImgs.push(b64);
+          document.getElementById("regImagesPreview").innerHTML += `<img src="${b64}" class="h-14 rounded border" />`;
+        } else if (activePasteTarget === "rec_detail") {
+          const r = data.recipes.find(x => x.id === selectedRecipeId);
+          if (r) { r.images = r.images || []; r.images.push(b64); saveAll(); renderRecipeDetail(); }
         }
-      }
+        showToast("이미지가 첨부되었습니다.");
+      };
+      reader.readAsDataURL(item.getAsFile());
     });
+
     document.addEventListener("keydown", e => {
       if (!(e.ctrlKey || e.metaKey) || e.key !== "Enter") return;
-      if (!document.getElementById("newTodoModal").classList.contains("hidden")) { e.preventDefault(); submitNewTodo(); }
-      else if (selectedTodoId && !document.getElementById("page-todos").classList.contains("hidden")) { e.preventDefault(); saveTodoDetail(selectedTodoId); }
+      if (!document.getElementById("newTodoModal").classList.contains("hidden")) {
+        e.preventDefault(); submitNewTodo();
+      }
     });
-    function renderDraftThumbs() {
-      document.getElementById("draftThumbs").innerHTML = draftImages.map((s,i)=>`<div class="relative"><img src="${s}" onclick="openImgModal('${s}')" class="w-16 h-16 object-cover rounded-lg border zoomable-img"/><button type="button" onclick="draftImages.splice(${i},1);renderDraftThumbs();" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px]">×</button></div>`).join("");
+
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightboxModal").classList.remove("hidden");
     }
-    function openImgModal(src) { document.getElementById("imgModalSrc").src = src; document.getElementById("imgModal").classList.remove("hidden"); }
+
     function exportBackupJson() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ data, cfg }, null, 2)], { type: "application/json" }));
-      a.download = `RecipeManager_v281_Backup_${todayStr()}.json`; a.click();
+      a.download = `RecipeManager_v282_Backup_${todayStr()}.json`;
+      a.click();
     }
     function importBackupJson(e) {
       const f = e.target.files[0]; if (!f) return;
@@ -1117,21 +1839,204 @@
           const parsed = JSON.parse(ev.target.result);
           if (parsed.data) data = parsed.data;
           if (parsed.cfg) cfg = { ...DEFAULT_CFG, ...parsed.cfg };
-          saveAll(); renderSettingsUI(); renderTodos(); showToast("✅ 복원 완료!");
-        } catch { showToast("⚠️ 올바른 백업 JSON이 아닙니다."); }
+          saveAll();
+          renderTodos();
+          showToast("백업 파일에서 복원되었습니다.");
+        } catch { alert("올바른 JSON 백업 파일이 아닙니다."); }
       };
       r.readAsText(f);
     }
 
-    // 초기화
+    /* ---------------- INTEGRATED MULTI-COMBOBOX ---------------- */
+    const MC = {
+      regProduct: { cat: "product", multi: true, items: [], hi: -1 },
+      regStep:    { cat: "step", multi: false, items: [], hi: -1 },
+      regCode:    { cat: "code", multi: true, items: [], hi: -1 },
+      regEqp:     { cat: "equipment", multi: true, items: [], hi: -1 },
+      ntProduct:  { cat: "product", multi: true, items: [], hi: -1 },
+      ntStep:     { cat: "step", multi: false, items: [], hi: -1 },
+      ntCode:     { cat: "code", multi: true, items: [], hi: -1 },
+      ntEqp:      { cat: "equipment", multi: true, items: [], hi: -1 },
+      ntRcp:      { cat: "rcpId", multi: false, items: [], hi: -1 },
+      ntLot:      { cat: "lotId", multi: false, items: [], hi: -1 },
+      ntDept:     { cat: "dept", multi: false, items: [], hi: -1 },
+      ntReq:      { cat: "requester", multi: false, items: [], hi: -1 },
+      dtProduct:  { cat: "product", multi: true, items: [], hi: -1 },
+      dtStep:     { cat: "step", multi: false, items: [], hi: -1 },
+      dtCode:     { cat: "code", multi: true, items: [], hi: -1 },
+      dtEqp:      { cat: "equipment", multi: true, items: [], hi: -1 },
+      dtRcp:      { cat: "rcpId", multi: false, items: [], hi: -1 },
+      dtLot:      { cat: "lotId", multi: false, items: [], hi: -1 },
+      dtDept:     { cat: "dept", multi: false, items: [], hi: -1 },
+      dtReq:      { cat: "requester", multi: false, items: [], hi: -1 }
+    };
+
+    const splitCsv = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
+
+    function ensureMasterValue(cat, val) {
+      if (!val) return;
+      data.master[cat] = data.master[cat] || [];
+      if (!data.master[cat].some(x => x.toLowerCase() === val.toLowerCase())) {
+        data.master[cat].push(val);
+      }
+    }
+
+    function setMcValues(key, rawCsv) {
+      const m = MC[key];
+      if (!m) return;
+      m.items = splitCsv(rawCsv);
+      if (!m.multi && m.items.length > 1) m.items = [m.items[0]];
+      m.hi = -1;
+      const inp = document.getElementById(key + "Input");
+      if (inp) inp.value = "";
+      const hid = document.getElementById(key);
+      if (hid) hid.value = m.items.join(", ");
+      renderMcChips(key);
+    }
+
+    function renderMcChips(key) {
+      const m = MC[key];
+      const box = document.getElementById(key + "Chips");
+      if (!m || !box) return;
+      const cls = m.cat === "product" ? "mc-chip prod" : "mc-chip";
+      box.innerHTML = m.items.map((it, idx) =>
+        `<span class="${cls}">${it}<button type="button" onclick="event.stopPropagation(); removeMcItem('${key}', ${idx})">×</button></span>`
+      ).join("");
+    }
+
+    function addMcItem(key, rawVal, saveMaster = false) {
+      const m = MC[key];
+      if (!m) return;
+      const parts = splitCsv(rawVal);
+      if (!parts.length) return;
+      if (!m.multi) {
+        m.items = [parts[0]];
+        if (saveMaster) ensureMasterValue(m.cat, parts[0]);
+      } else {
+        for (const p of parts) {
+          if (!m.items.some(x => x.toLowerCase() === p.toLowerCase())) m.items.push(p);
+          if (saveMaster) ensureMasterValue(m.cat, p);
+        }
+      }
+      const inp = document.getElementById(key + "Input");
+      if (inp) inp.value = "";
+      m.hi = -1;
+      const hid = document.getElementById(key);
+      if (hid) hid.value = m.items.join(", ");
+      renderMcChips(key);
+      renderMcDropdown(key);
+    }
+
+    function flushMcPending(key, saveMaster = false) {
+      const inp = document.getElementById(key + "Input");
+      if (inp && inp.value.trim()) addMcItem(key, inp.value, saveMaster);
+      if (saveMaster) MC[key].items.forEach(v => ensureMasterValue(MC[key].cat, v));
+    }
+
+    function removeMcItem(key, idx) {
+      const m = MC[key];
+      if (!m) return;
+      m.items.splice(idx, 1);
+      const hid = document.getElementById(key);
+      if (hid) hid.value = m.items.join(", ");
+      renderMcChips(key);
+      renderMcDropdown(key);
+    }
+
+    function getMcCandidates(key) {
+      const m = MC[key];
+      const inp = document.getElementById(key + "Input");
+      const q = (inp?.value || "").trim().toLowerCase();
+      const opts = data.master[m.cat] || [];
+      return opts.filter(o => {
+        if (m.items.some(x => x.toLowerCase() === o.toLowerCase())) return false;
+        return !q || o.toLowerCase().includes(q);
+      });
+    }
+
+    function renderMcDropdown(key) {
+      const m = MC[key];
+      const drop = document.getElementById(key + "Drop");
+      const inp = document.getElementById(key + "Input");
+      if (!m || !drop || !inp) return;
+      const qRaw = (inp.value || "").trim();
+      const cands = getMcCandidates(key);
+      const exists = (data.master[m.cat] || []).some(o => o.toLowerCase() === qRaw.toLowerCase())
+        || m.items.some(x => x.toLowerCase() === qRaw.toLowerCase());
+
+      let html = cands.map((opt, idx) =>
+        `<div class="mc-opt ${idx === m.hi ? 'hi' : ''}" onmousedown="event.preventDefault(); addMcItem('${key}', '${opt.replace(/'/g, "\\'")}', true)">
+          <span>${opt}</span><span class="text-[10px] text-slate-400">선택</span>
+        </div>`
+      ).join("");
+      if (qRaw && !exists) {
+        html += `<div class="mc-opt mc-opt-add" onmousedown="event.preventDefault(); addMcItem('${key}', '${qRaw.replace(/'/g, "\\'")}', true)">
+          <span>➕ "<b>${qRaw}</b>" 직접 추가</span><span class="text-[10px] text-slate-400">기준정보 등록</span>
+        </div>`;
+      }
+      if (!html) {
+        html = `<div class="mc-opt text-slate-400" style="cursor:default;">일치하는 항목이 없습니다.</div>`;
+      }
+      drop.innerHTML = html;
+    }
+
+    function focusMc(key) {
+      const inp = document.getElementById(key + "Input");
+      if (inp) inp.focus();
+    }
+    function openMc(key) {
+      document.querySelectorAll(".mc-dropdown").forEach(d => d.classList.add("hidden"));
+      const drop = document.getElementById(key + "Drop");
+      if (drop) { drop.classList.remove("hidden"); renderMcDropdown(key); }
+    }
+    function toggleMc(key) {
+      const drop = document.getElementById(key + "Drop");
+      if (!drop) return;
+      if (drop.classList.contains("hidden")) { openMc(key); focusMc(key); }
+      else drop.classList.add("hidden");
+    }
+    function onMcInput(key) {
+      const inp = document.getElementById(key + "Input");
+      if (inp && inp.value.includes(",") && MC[key].multi) {
+        addMcItem(key, inp.value, true);
+      } else {
+        MC[key].hi = -1;
+        openMc(key);
+      }
+    }
+    function onMcKeydown(e, key) {
+      const m = MC[key];
+      const inp = document.getElementById(key + "Input");
+      const cands = getMcCandidates(key);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        m.hi = Math.min(cands.length - 1, m.hi + 1);
+        renderMcDropdown(key);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        m.hi = Math.max(-1, m.hi - 1);
+        renderMcDropdown(key);
+      } else if (e.key === "Enter" || e.key === ",") {
+        e.preventDefault();
+        if (m.hi >= 0 && cands[m.hi]) addMcItem(key, cands[m.hi], true);
+        else if (inp && inp.value.trim()) addMcItem(key, inp.value, true);
+      } else if (e.key === "Backspace" && inp && !inp.value && m.items.length) {
+        removeMcItem(key, m.items.length - 1);
+      } else if (e.key === "Escape") {
+        document.getElementById(key + "Drop")?.classList.add("hidden");
+      }
+    }
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".mc-wrap")) {
+        document.querySelectorAll(".mc-dropdown").forEach(d => d.classList.add("hidden"));
+      }
+    });
+
     loadAll();
-    document.getElementById("fSetupDate").value = todayStr();
-    addParamRow("Threshold", "");
-    updateKPI();
-    renderCopyTemplateOptions();
-    renderLinkSelector();
-    renderSettingsUI();
+    updateKpis();
     renderTodos();
+    startAutoBackupTimer();
   </script>
 </body>
 </html>
