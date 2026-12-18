@@ -1,17 +1,54 @@
-# RecipeManager v2.7.0-Cloud (Cloudflare Pages 정적 오프라인 PWA)
+# 🧩 RecipeManager v2.8.1-Cloud (GitHub Pages 정적 웹앱)
 
-## ✨ 주요 특징
-- **서버 없는 100% 정적 PWA**: Python이나 백엔드 서버 없이 `index.html`, `styles.css`, `app.js`, `db_indexed.js`, `sw.js`, `manifest.json`, `icon.svg` 파일만으로 동작합니다.
-- **최초 1회 온라인 후 완전 오프라인 사용**: Cloudflare Pages에 배포한 뒤 태블릿(아이패드 Safari / 갤럭시탭 Chrome)에서 온라인으로 한 번 접속해 `[홈 화면에 추가]`를 해두면, Service Worker(`sw.js`)가 앱 전체를 캐싱하고 모든 데이터는 기기 내부 `IndexedDB`에 저장되어 비행기 모드·오프라인 상태에서도 그대로 작동합니다.
-- **v2.7.0 동일 기능 탑재**:
-  - TaskFlow 1단계 (`👉 다음 행동` 1줄 강조, `🔔 다음 확인일` 리마인드, `📥 미배정 보관함`)
-  - 엄격한 2단계 계층 무결성 (`🎯 큰 할 일` 아래에는 `⚡ 상세 할 일`만 허용, 큰 할 일 중첩 차단)
-  - `Ctrl+V` 클립보드 붙여넣기 & 태블릿 사진/파일 첨부
-  - 월간/주간 달력, 레시피 확인·등록, 횡전개, 브라우저 내장 SHA-256 폴더 Diff / XML Diff / Canvas 픽셀 Diff, 원클릭 JSON 백업·복원
+Python 서버(`server.py`)나 `.bat` 실행 파일 없이, **Confluence처럼 즐겨찾기 URL 하나로 즉시 열고 사용하는** `RecipeManager`의 정적 웹(GitHub Pages) 통합 버전입니다.
 
-## 🚀 Cloudflare Pages 배포 방법
-1. **직접 업로드 방식 (가장 빠름)**:
-   - Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Upload assets**
-   - 압축을 푼 폴더 안의 파일(`index.html`, `styles.css`, `app.js`, `db_indexed.js`, `sw.js`, `manifest.json`, `icon.svg`, `_headers`)을 드래그해 배포합니다.
-2. **GitHub 연동 모노레포 방식 (버전 병행 관리 추천)**:
-   - 하나의 GitHub 저장소 안에 `local-python/`(`v2.7.0-Local`)과 `pages-static/`(`v2.7.0-Cloud`) 두 폴더를 두고, Cloudflare Pages 빌드 설정에서 **Build output directory**를 `pages-static`으로 지정합니다.
+---
+
+## 📂 파일 구성
+```text
+pages-static/
+├── index.html   # v2.8.0 전체 기능 + 엑셀 3종 + 설정 페이지가 통합된 단일 실행 파일
+└── README.md    # 설치·배포·백업 및 신규 기능 안내서
+```
+
+---
+
+## 🚀 GitHub Pages 배포 방법
+1. 사내 GitHub(또는 개인 GitHub) 저장소의 `pages-static/` 폴더(또는 최상단 루트)에 **`index.html`**과 **`README.md`**를 업로드(Commit)합니다.
+2. 저장소 **`Settings` → `Pages`** 메뉴로 이동합니다.
+   * **Source:** `Deploy from a branch`
+   * **Branch:** `main` / `/ (root)` 선택 후 **`Save`**
+3. 발급된 웹 주소로 접속합니다.
+   * 최상단에 올린 경우: `https://<아이디>.github.io/RecipeManager/`
+   * `pages-static/` 폴더에 올린 경우: `https://<아이디>.github.io/RecipeManager/pages-static/`
+
+> **💡 독립 프로그램 창(PWA)처럼 쓰기**
+> 브라우저 주소창 오른쪽의 **[앱으로 설치]** 버튼을 눌러 작업표시줄에 고정해 두면, 크롬 탭 사이에서 헤매지 않고 `Alt + Tab` 한 번으로 바로 열 수 있습니다.
+
+---
+
+## ✨ 포함된 주요 기능
+
+### 1. v2.8.0 핵심 기능 통합
+* **할 일 관리:** 표 목록+상세 패널, 큰 할 일·상세 할 일 계층 보기, 월간 달력 & 미배정 보관함, **완료 숨기기**, **등록일별 묶기**
+* **레시피 확인:** 가로 2단 Split 화면, 연결된 **Vision ↔ Handler 칩 클릭 시 우측 상세 즉시 전환**
+* **레시피 등록 & 수정 이력:** 파라미터 표 편집, `Ctrl + V` 캡처 이미지 첨부 및 확대 보기(라이트박스), 수정 이력 모달
+* **횡전개 & 설비 매트릭스 / 기준정보(Master Data):** 설비별 Handler·Vision 현황 표 및 기준정보 CRUD
+* **단축키:** 모달 및 상세 패널에서 **`Ctrl + Enter`**로 즉시 저장
+
+### 2. 신규 엑셀 3종 기능 (레시피 등록 간소화)
+* **📋 엑셀 붙여넣기(`Ctrl + V`) 일괄 등록:** 엑셀 표를 그대로 복사·붙여넣기 해서 여러 건을 한 번에 등록 (중복 건너뛰기/덮어쓰기 선택 가능)
+* **✨ VLOOKUP 자동 채우기:** 레시피명 입력 후 포커스를 떼면(`blur`), 설정된 구분자·단어 위치 규칙에 따라 빈 `Step`, `설비`, `Product` 칸을 자동 채움
+* **📂 복사 템플릿 (기존 레시피 불러오기):** 비슷한 레시피의 조건·파라미터·설명을 그대로 불러온 뒤 이름(`_COPY`)과 바뀐 값만 고쳐 저장
+
+### 3. ⚙️ 입력 / VLOOKUP 커스텀 설정 탭
+* **VLOOKUP 규칙 설정:** 구분자(`_`, `-` 등), 매칭 방식(`특정 위치 단어` / `앞부분 N개 단어` / `특정 글자 포함`), 기준 위치(1부터 시작), **미리보기 테스트 칸**
+* **엑셀 열 순서 커스텀:** 1열~7열에 들어올 항목을 드롭다운으로 자유롭게 지정, 첫 줄(헤더) 자동 무시 옵션
+* **복사 템플릿 설정:** 복사 시 이름 접미사(`_COPY`), 설명·파라미터 포함 여부 선택
+
+---
+
+## 💾 데이터 저장 및 백업 안내
+* 이 버전의 모든 데이터는 **사용자 PC 브라우저의 `localStorage`**에 저장됩니다.
+* `server.py`를 켜지 않아도 되어 매우 빠르고, 할 일 목록은 다른 사람과 섞이지 않습니다.
+* **주의:** 브라우저의 *"인터넷 사용 기록 / 사이트 데이터 삭제"*를 실행하면 저장된 데이터가 초기화될 수 있으므로, 중요한 변경 후에는 상단 헤더의 **`💾 백업`** 버튼을 눌러 `.json` 파일로 주기적으로 보관하세요. (복원은 **`📥 복원`** 버튼으로 즉시 가능합니다.)
